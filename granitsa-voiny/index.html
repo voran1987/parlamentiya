@@ -325,8 +325,8 @@ body:has(.qr-dialog:not(.hidden)){overflow:hidden}
   .inbox-dialog{padding:10px}
   .inbox-modal{max-height:calc(100vh - 20px)}
   .inbox-modal-head,.inbox-modal-body{padding:12px}
-}</style></head>
-<body><div class="topline"></div><header><div class="wrap"><div><small>ПОЛИТИЧЕСКАЯ КОНФЛИКТОЛОГИЯ / ПРАКТИКУМ 08</small><h1>Граница войны</h1></div><div class="header-actions"><div class="topmeta"><span class="pill">Независимая экспертная комиссия</span></div><button id="inboxTrigger" class="inbox-trigger hidden" data-act="mail-open" type="button" aria-label="Входящие запросы и донесения">✉ Входящие (0)</button><button id="qrTrigger" class="qr-trigger hidden" data-act="qr-show" type="button">▦ Подключить команды</button></div></div></header><div id="inboxBanner" class="wrap inbox-banner hidden" aria-live="polite"></div><div id="inboxDialog" class="inbox-dialog hidden" aria-hidden="true"></div><main class="wrap" id="root"><div class="paper">Загрузка материалов расследования…</div></main><div id="footer" class="qr-dialog hidden" aria-hidden="true"></div><div id="scanReader" class="scan-reader" aria-hidden="true"><div class="scan-outer"><div class="scan-toolbar"><span>АРХИВ ДОКАЗАТЕЛЬСТВ · УЧЕБНАЯ СИМУЛЯЦИЯ</span><div class="rows"><button type="button" data-act="scan-size" data-change="-1" aria-label="Уменьшить текст">А−</button><button type="button" data-act="scan-size" data-change="1" aria-label="Увеличить текст">А+</button><button type="button" data-act="scan-close" aria-label="Закрыть документ">Закрыть ✕</button></div></div><div id="scanPaper" class="scan-page"></div></div></div>
+}.action-toast{position:fixed;bottom:18px;left:50%;transform:translateX(-50%);z-index:1200;width:min(95vw,550px);padding:14px 17px;background:#e8f1ed;color:#1d5744;border:1px solid #89b4a3;border-left:5px solid #477d69;box-shadow:0 6px 28px rgba(22,39,54,.22);font-size:14px;font-weight:700;line-height:1.35;overflow-wrap:anywhere}.action-toast.error{background:#fff1ed;color:#913f35;border-color:#e0afa7;border-left-color:#b85649}.action-toast.hidden{display:none}.intel-zone .limit-note{font-size:12px;background:#fff7ed;color:#795b2e;padding:9px 11px;border-left:3px solid #bf9160;margin:10px 0}.intel-zone button:disabled{cursor:not-allowed;background:#e5e7e8;color:#7d8184;border-color:#d1d4d6}@media(max-width:650px){.action-toast{bottom:10px;padding:12px 14px;font-size:13px}}</style></head>
+<body><div class="topline"></div><header><div class="wrap"><div><small>ПОЛИТИЧЕСКАЯ КОНФЛИКТОЛОГИЯ / ПРАКТИКУМ 08</small><h1>Граница войны</h1></div><div class="header-actions"><div class="topmeta"><span class="pill">Независимая экспертная комиссия</span></div><button id="inboxTrigger" class="inbox-trigger hidden" data-act="mail-open" type="button" aria-label="Входящие запросы и донесения">✉ Входящие (0)</button><button id="qrTrigger" class="qr-trigger hidden" data-act="qr-show" type="button">▦ Подключить команды</button></div></div></header><div id="inboxBanner" class="wrap inbox-banner hidden" aria-live="polite"></div><div id="inboxDialog" class="inbox-dialog hidden" aria-hidden="true"></div><div id="actionToast" class="action-toast hidden" role="status" aria-live="polite"></div><main class="wrap" id="root"><div class="paper">Загрузка материалов расследования…</div></main><div id="footer" class="qr-dialog hidden" aria-hidden="true"></div><div id="scanReader" class="scan-reader" aria-hidden="true"><div class="scan-outer"><div class="scan-toolbar"><span>АРХИВ ДОКАЗАТЕЛЬСТВ · УЧЕБНАЯ СИМУЛЯЦИЯ</span><div class="rows"><button type="button" data-act="scan-size" data-change="-1" aria-label="Уменьшить текст">А−</button><button type="button" data-act="scan-size" data-change="1" aria-label="Увеличить текст">А+</button><button type="button" data-act="scan-close" aria-label="Закрыть документ">Закрыть ✕</button></div></div><div id="scanPaper" class="scan-page"></div></div></div>
 <script src="https://cdnjs.cloudflare.com/ajax/libs/qrcodejs/1.0.0/qrcode.min.js"></script><script>
 (function(){
 "use strict";
@@ -360,12 +360,42 @@ function E(s){return String(s==null?"":s).replace(/[&<>"']/g,function(c){return 
 function myUrl(){return location.origin+location.pathname+"?room="+encodeURIComponent(room)}
 function hostUrl(){return myUrl()+"#host="+hostToken}
 function clock(deadline){var d=deadline?Math.max(0,Math.floor((deadline-Date.now())/1000)):0;return ("0"+Math.floor(d/60)).slice(-2)+":"+("0"+d%60).slice(-2)}
-function setError(e){err=String(e||"Ошибка подключения");render()}
+var toastHandle=null;
+function actionNotice(message,isError){
+ var note=document.getElementById("actionToast");if(!note)return;
+ note.textContent=String(message||"");note.classList.remove("hidden");note.classList.toggle("error",!!isError);
+ if(toastHandle)clearTimeout(toastHandle);
+ toastHandle=setTimeout(function(){note.classList.add("hidden")},7000);
+}
+function setError(e){err=String(e||"Ошибка подключения");actionNotice(err,true);if(!data||!room)render()}
 function save(){if(room){hostToken=localStorage.getItem("warhost_"+room)||"";playerToken=localStorage.getItem("warplayer_"+room)||"";myteam=Number(localStorage.getItem("warteam_"+room)||0)}var h=location.hash.match(/^#host=(.+)$/);if(h){hostToken=decodeURIComponent(h[1]);localStorage.setItem("warhost_"+room,hostToken);history.replaceState(null,"",myUrl()+"&host=1")}}
 save();
 async function api(a,p){var payload=Object.assign({a:a,room:room,token:hostToken||playerToken},p||{});var controller=new AbortController();var timeout=setTimeout(function(){controller.abort()},15000);try{var resp=await fetch("https://logzbhhftwvqsrqvmnik.supabase.co/functions/v1/granitsa-voiny?api=1",{method:"POST",headers:{"Content-Type":"application/json"},body:JSON.stringify(payload),signal:controller.signal});var r=await resp.json();if(!resp.ok||!r.ok)throw new Error(r.error||"Ошибка сервера");return r}catch(e){if(e&&e.name==="AbortError")throw new Error("Сервер не ответил за 15 секунд. Повторите запрос.");throw e}finally{clearTimeout(timeout)}}
-async function action(a,p){if(busy)return;busy=true;try{var r=await api(a,p);if(r.room){room=r.room;hostToken=r.hostToken;localStorage.setItem("warhost_"+room,hostToken);history.replaceState(null,"",myUrl()+"&host=1")}if(r.playerToken){playerToken=r.playerToken;myteam=r.team;localStorage.setItem("warplayer_"+room,playerToken);localStorage.setItem("warteam_"+room,String(myteam))}err="";await poll()}catch(e){setError(e.message)}finally{busy=false}}
-async function poll(){if(!room){render();return}try{var r=await api("get");var stageBefore=lastStage;data=r.data;err="";if(lastStage!==data.stage){draftChoice="";draftReason="";draftChallenge="";draftCrossSource="";intelShareText="";intelAskText="";intelShareTarget="";intelAskTarget="";lastStage=data.stage}syncInbox();var focused=document.activeElement;var editing=focused&&focused.matches&&focused.matches("textarea, input[type=text], select");if(editing&&stageBefore===data.stage){return}render()}catch(e){err=e.message;render()}}
+async function action(a,p){
+ if(busy){actionNotice("Предыдущая операция ещё выполняется. Повторите через несколько секунд.",true);return}
+ busy=true;
+ try{
+  var r=await api(a,p);
+  if(r.room){room=r.room;hostToken=r.hostToken;localStorage.setItem("warhost_"+room,hostToken);history.replaceState(null,"",myUrl()+"&host=1")}
+  if(r.playerToken){playerToken=r.playerToken;myteam=r.team;localStorage.setItem("warplayer_"+room,playerToken);localStorage.setItem("warteam_"+room,String(myteam))}
+  err="";
+  if(r.data){
+   var oldStage=lastStage;
+   data=r.data;
+   if(oldStage!==data.stage){draftChoice="";draftReason="";draftChallenge="";draftCrossSource="";intelShareText="";intelAskText="";intelShareTarget="";intelAskTarget="";lastStage=data.stage}
+   if(a==="request"){intelAskText="";intelAskTarget=""}
+   if(a==="share"){intelShareText="";intelShareTarget="";intelAssessment="uncertain"}
+   render();
+  }else{
+   await poll(true);
+  }
+  if(a==="request")actionNotice("Запрос доставлен выбранной комиссии. Он появился в разделе «Отправленные запросы».",false);
+  if(a==="share")actionNotice("Донесение передано другой комиссии. Получатель увидит его во входящих.",false);
+  if(a==="submit")actionNotice("Заключение вашей комиссии принято.",false);
+ }catch(e){setError(e.message)}
+ finally{busy=false}
+}
+async function poll(force){if(!room){render();return}try{var r=await api("get");var stageBefore=lastStage;data=r.data;err="";if(lastStage!==data.stage){draftChoice="";draftReason="";draftChallenge="";draftCrossSource="";intelShareText="";intelAskText="";intelShareTarget="";intelAskTarget="";lastStage=data.stage}syncInbox();var focused=document.activeElement;var editing=focused&&focused.matches&&focused.matches("textarea, input[type=text], select");if(!force&&editing&&stageBefore===data.stage){return}render()}catch(e){err=e.message;render()}}
 function teams(){return data&&data.teams||[]}
 function currentTeam(){return teams().find(function(t){return t.id===myteam})||null}
 function timeline(){return '<div class="timeline">'+ST.slice(1).map(function(s,i){var n=i+1;return '<span class="'+(data.stage===n?'active':data.stage>n?'passed':'')+'">'+n+'. '+E(s.short)+'</span>'}).join("")+'</div>'}
