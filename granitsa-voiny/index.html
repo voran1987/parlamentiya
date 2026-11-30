@@ -294,8 +294,39 @@ body:has(.qr-dialog:not(.hidden)){overflow:hidden}
 .qr-dialog-links button{font-size:13px}
 .qr-dialog-note{font-size:11px;color:#647284;line-height:1.4}
 @media(max-width:650px){.header-actions{gap:5px}.qr-trigger{font-size:12px;padding:9px 10px}.qr-dialog{padding:10px}.qr-dialog-card{max-height:calc(100vh - 20px)}.qr-dialog-body{padding:18px}.qr-dialog-code{width:216px;height:216px}.qr-dialog-head h2{font-size:19px}}
-</style></head>
-<body><div class="topline"></div><header><div class="wrap"><div><small>ПОЛИТИЧЕСКАЯ КОНФЛИКТОЛОГИЯ / ПРАКТИКУМ 08</small><h1>Граница войны</h1></div><div class="header-actions"><div class="topmeta"><span class="pill">Независимая экспертная комиссия</span></div><button id="qrTrigger" class="qr-trigger hidden" data-act="qr-show" type="button">▦ Подключить команды</button></div></div></header><main class="wrap" id="root"><div class="paper">Загрузка материалов расследования…</div></main><div id="footer" class="qr-dialog hidden" aria-hidden="true"></div><div id="scanReader" class="scan-reader" aria-hidden="true"><div class="scan-outer"><div class="scan-toolbar"><span>АРХИВ ДОКАЗАТЕЛЬСТВ · УЧЕБНАЯ СИМУЛЯЦИЯ</span><div class="rows"><button type="button" data-act="scan-size" data-change="-1" aria-label="Уменьшить текст">А−</button><button type="button" data-act="scan-size" data-change="1" aria-label="Увеличить текст">А+</button><button type="button" data-act="scan-close" aria-label="Закрыть документ">Закрыть ✕</button></div></div><div id="scanPaper" class="scan-page"></div></div></div>
+
+/* Incoming requests are synchronised independently of the team's editing form. */
+.inbox-trigger{border:1px solid #a5b8c3;background:#eff4f5;color:#28445a;padding:10px 12px;white-space:nowrap;font-weight:750;font-size:13px;cursor:pointer}
+.inbox-trigger.has-messages{background:#fff4e1;border-color:#cf9c54;color:#78511e;box-shadow:0 0 0 2px rgba(195,144,79,.09)}
+.inbox-banner{margin-top:12px;display:flex;align-items:center;justify-content:space-between;gap:14px;background:#fff9ed;border:1px solid #dbc396;border-left:5px solid #bd8644;padding:12px 14px}
+.inbox-banner.hidden{display:none}
+.inbox-banner b{display:block;color:#674621;font-size:14px}
+.inbox-banner p{color:#6c5b48;margin:4px 0 0;font-size:13px;line-height:1.35}
+.inbox-banner button{font-size:13px;font-weight:750;border-color:#b98e56;white-space:nowrap}
+.inbox-dialog{position:fixed;inset:0;background:rgba(18,32,48,.77);z-index:1150;padding:22px;display:flex;justify-content:center;align-items:center;overflow:auto}
+.inbox-dialog.hidden{display:none}
+.inbox-modal{width:min(100%,640px);max-height:calc(100vh - 44px);overflow:auto;background:#fdfdfb;border:1px solid #d2d5d5;box-shadow:0 15px 45px rgba(0,0,0,.28)}
+.inbox-modal-head{display:flex;align-items:center;justify-content:space-between;gap:16px;background:#f3f5f4;padding:16px 20px;border-bottom:1px solid #d4d8da}
+.inbox-modal-head h2{color:#294159;font-size:21px;margin:0}
+.inbox-modal-body{padding:17px 20px 23px}
+.inbox-modal-body h3{font-size:15px;color:#324d65;margin:8px 0 12px}
+.inbox-letter{background:#fff;border:1px solid #d7dedf;border-left:4px solid #b7874c;padding:14px;margin:12px 0}
+.inbox-letter.received{border-left-color:#638e81}
+.inbox-letter .meta{font-size:12px;color:#637484;font-weight:700}
+.inbox-letter p{margin:9px 0 13px;white-space:pre-wrap;overflow-wrap:anywhere;font-size:14px}
+.inbox-letter button{font-size:13px;padding:8px 12px}
+.inbox-letter .responded{color:#487d68;font-size:12px;font-weight:650}
+.inbox-empty{background:#f5f6f5;border:1px solid #e0e3e3;padding:12px;color:#6d7882;font-size:13px}
+@media(max-width:700px){
+  .header-actions{gap:5px;flex-wrap:wrap;justify-content:flex-end}
+  .inbox-trigger{font-size:12px;padding:9px 8px}
+  .inbox-banner{margin:10px 10px 0;padding:10px;flex-wrap:wrap}
+  .inbox-banner button{width:100%}
+  .inbox-dialog{padding:10px}
+  .inbox-modal{max-height:calc(100vh - 20px)}
+  .inbox-modal-head,.inbox-modal-body{padding:12px}
+}</style></head>
+<body><div class="topline"></div><header><div class="wrap"><div><small>ПОЛИТИЧЕСКАЯ КОНФЛИКТОЛОГИЯ / ПРАКТИКУМ 08</small><h1>Граница войны</h1></div><div class="header-actions"><div class="topmeta"><span class="pill">Независимая экспертная комиссия</span></div><button id="inboxTrigger" class="inbox-trigger hidden" data-act="mail-open" type="button" aria-label="Входящие запросы и донесения">✉ Входящие (0)</button><button id="qrTrigger" class="qr-trigger hidden" data-act="qr-show" type="button">▦ Подключить команды</button></div></div></header><div id="inboxBanner" class="wrap inbox-banner hidden" aria-live="polite"></div><div id="inboxDialog" class="inbox-dialog hidden" aria-hidden="true"></div><main class="wrap" id="root"><div class="paper">Загрузка материалов расследования…</div></main><div id="footer" class="qr-dialog hidden" aria-hidden="true"></div><div id="scanReader" class="scan-reader" aria-hidden="true"><div class="scan-outer"><div class="scan-toolbar"><span>АРХИВ ДОКАЗАТЕЛЬСТВ · УЧЕБНАЯ СИМУЛЯЦИЯ</span><div class="rows"><button type="button" data-act="scan-size" data-change="-1" aria-label="Уменьшить текст">А−</button><button type="button" data-act="scan-size" data-change="1" aria-label="Увеличить текст">А+</button><button type="button" data-act="scan-close" aria-label="Закрыть документ">Закрыть ✕</button></div></div><div id="scanPaper" class="scan-page"></div></div></div>
 <script src="https://cdnjs.cloudflare.com/ajax/libs/qrcodejs/1.0.0/qrcode.min.js"></script><script>
 (function(){
 "use strict";
@@ -334,15 +365,16 @@ function save(){if(room){hostToken=localStorage.getItem("warhost_"+room)||"";pla
 save();
 async function api(a,p){var payload=Object.assign({a:a,room:room,token:hostToken||playerToken},p||{});var controller=new AbortController();var timeout=setTimeout(function(){controller.abort()},15000);try{var resp=await fetch("https://logzbhhftwvqsrqvmnik.supabase.co/functions/v1/granitsa-voiny?api=1",{method:"POST",headers:{"Content-Type":"application/json"},body:JSON.stringify(payload),signal:controller.signal});var r=await resp.json();if(!resp.ok||!r.ok)throw new Error(r.error||"Ошибка сервера");return r}catch(e){if(e&&e.name==="AbortError")throw new Error("Сервер не ответил за 15 секунд. Повторите запрос.");throw e}finally{clearTimeout(timeout)}}
 async function action(a,p){if(busy)return;busy=true;try{var r=await api(a,p);if(r.room){room=r.room;hostToken=r.hostToken;localStorage.setItem("warhost_"+room,hostToken);history.replaceState(null,"",myUrl()+"&host=1")}if(r.playerToken){playerToken=r.playerToken;myteam=r.team;localStorage.setItem("warplayer_"+room,playerToken);localStorage.setItem("warteam_"+room,String(myteam))}err="";await poll()}catch(e){setError(e.message)}finally{busy=false}}
-async function poll(){if(!room){render();return}try{var r=await api("get");var stageBefore=lastStage;data=r.data;err="";if(lastStage!==data.stage){draftChoice="";draftReason="";draftChallenge="";draftCrossSource="";intelShareText="";intelAskText="";intelShareTarget="";intelAskTarget="";lastStage=data.stage}var focused=document.activeElement;var editing=focused&&focused.matches&&focused.matches("textarea, input[type=text], select");if(editing&&stageBefore===data.stage){return}render()}catch(e){err=e.message;render()}}
+async function poll(){if(!room){render();return}try{var r=await api("get");var stageBefore=lastStage;data=r.data;err="";if(lastStage!==data.stage){draftChoice="";draftReason="";draftChallenge="";draftCrossSource="";intelShareText="";intelAskText="";intelShareTarget="";intelAskTarget="";lastStage=data.stage}syncInbox();var focused=document.activeElement;var editing=focused&&focused.matches&&focused.matches("textarea, input[type=text], select");if(editing&&stageBefore===data.stage){return}render()}catch(e){err=e.message;render()}}
 function teams(){return data&&data.teams||[]}
 function currentTeam(){return teams().find(function(t){return t.id===myteam})||null}
 function timeline(){return '<div class="timeline">'+ST.slice(1).map(function(s,i){var n=i+1;return '<span class="'+(data.stage===n?'active':data.stage>n?'passed':'')+'">'+n+'. '+E(s.short)+'</span>'}).join("")+'</div>'}
 function scoreTable(){return '<div class="paper"><div class="label">Таблица комиссий</div>'+teams().sort(function(a,b){return b.score-a.score}).map(function(t,i){return '<div class="score"><div><strong>'+E(t.name)+'</strong><div class="micro">'+t.members+' участн. · '+(t.answered?'решение готово':'в процессе')+'</div></div><div class="large" style="font-size:24px">'+t.score+'</div></div>'}).join("")+'<div class="micro" style="margin-top:10px">Баллы за правильный вывод + экспертная оценка ведущего.</div></div>'}
 function qrfooter(){
  var btn=document.getElementById("qrTrigger");
- if(!room){btn.classList.add("hidden");hideQr();return}
+ if(!room){btn.classList.add("hidden");hideQr();syncInbox();return}
  btn.classList.remove("hidden");
+ syncInbox();
 }
 function showQr(){
  if(!room)return;
@@ -447,6 +479,84 @@ function teamExchangeBar(){
  '<button data-act="intel-jump" data-to="intelAskBlock" '+(!possible?'disabled':'')+'>Запросить сведения</button></div></div>'+
  (!others.length?'<p class="exchange-muted">Ожидаем подключения второй комиссии. После её входа передача станет доступна автоматически.</p>':off?'<p class="exchange-muted">Ответы этого этапа раскрыты ведущим. Обмен закрыт до следующего этапа.</p>':'<p>Выберите другую комиссию, подготовьте выписку и оцените достоверность своего источника.</p>')+'</div>';
 }
+
+function mailIncoming(){
+ if(!data||data.stage<1||data.stage>4||!myteam||data.role!=="team")return {incoming:[],received:[],pending:[]};
+ var stage=data.stage;
+ var incoming=(data.requests||[]).filter(function(x){return x.stage===stage&&x.to===myteam});
+ var received=(data.shares||[]).filter(function(x){return x.stage===stage&&x.to===myteam});
+ var outgoing=(data.shares||[]).filter(function(x){return x.stage===stage&&x.from===myteam});
+ var pending=incoming.filter(function(x){return !outgoing.some(function(y){return y.to===x.from})});
+ return {incoming:incoming,received:received,pending:pending};
+}
+function inboxContents(){
+ var x=mailIncoming(),closed=!!data.revealed;
+ var req=x.incoming.length?x.incoming.map(function(v){
+  var answered=!x.pending.some(function(p){return p.id===v.id});
+  return '<div class="inbox-letter"><div class="meta">ЗАПРОС · КОМИССИЯ '+v.from+'</div><p>'+E(v.question)+'</p>'+
+   (answered?'<span class="responded">✓ Вы уже передавали материал этой комиссии</span>':closed?'<span class="responded">Этап закрыт, ответить можно только в следующем</span>':
+    '<button class="primary" data-act="mail-reply" data-from="'+v.from+'">Ответить и передать донесение</button>')+
+   '</div>';
+ }).join(""):'<div class="inbox-empty">Запросов от других комиссий пока нет.</div>';
+ var shares=x.received.length?x.received.map(function(v){
+  return '<div class="inbox-letter received"><div class="meta">МАТЕРИАЛ · ОТ КОМИССИИ '+v.from+'</div><p>'+E(v.summary)+'</p>'+
+   '<button data-act="mail-source" data-share="'+E(v.id)+'">Открыть донесение</button></div>';
+ }).join(""):'<div class="inbox-empty">Другие комиссии пока не передавали вам донесения.</div>';
+ return '<div class="inbox-modal-head"><h2>Почта комиссии '+myteam+'</h2><button data-act="mail-close" aria-label="Закрыть почту">✕ Закрыть</button></div>'+
+  '<div class="inbox-modal-body"><h3>Запросы на передачу сведений · '+x.incoming.length+'</h3>'+req+
+  '<h3>Поступившие донесения · '+x.received.length+'</h3>'+shares+'</div>';
+}
+function syncInbox(){
+ var trigger=document.getElementById("inboxTrigger"),banner=document.getElementById("inboxBanner");
+ if(!trigger||!banner)return;
+ var active=!!data&&data.role==="team"&&data.stage>=1&&data.stage<=4&&!!myteam;
+ if(!active){trigger.classList.add("hidden");banner.classList.add("hidden");closeInbox();return}
+ var x=mailIncoming(),n=x.incoming.length+x.received.length;
+ trigger.classList.remove("hidden");
+ trigger.classList.toggle("has-messages",n>0);
+ trigger.textContent="✉ Входящие ("+n+")";
+ trigger.setAttribute("aria-label","Входящие запросы: "+x.incoming.length+", получено донесений: "+x.received.length);
+ if(x.pending.length||x.received.length){
+  var note=x.pending.length?'Запрос от комиссии '+x.pending[0].from+': '+E(x.pending[0].question.slice(0,150)):(x.received.length+' полученных донесения: откройте входящие материалы');
+  banner.innerHTML='<div><b>'+(x.pending.length?'Новые запросы: '+x.pending.length:'Вам передали материалы: '+x.received.length)+'</b><p>'+note+'</p></div>'+
+   '<button data-act="mail-open">Открыть входящие</button>';
+  banner.classList.remove("hidden");
+ }else{banner.classList.add("hidden")}
+ var dialog=document.getElementById("inboxDialog");
+ if(dialog&&!dialog.classList.contains("hidden")){
+  dialog.innerHTML='<div class="inbox-modal" role="dialog" aria-modal="true" aria-label="Почта команды">'+inboxContents()+'</div>';
+ }
+}
+function openInbox(){
+ if(!data||data.role!=="team"||data.stage<1||data.stage>4)return;
+ var d=document.getElementById("inboxDialog");
+ d.innerHTML='<div class="inbox-modal" role="dialog" aria-modal="true" aria-label="Входящие запросы и донесения">'+inboxContents()+'</div>';
+ d.classList.remove("hidden");d.setAttribute("aria-hidden","false");
+}
+function closeInbox(){
+ var d=document.getElementById("inboxDialog");
+ if(!d)return;
+ d.classList.add("hidden");d.setAttribute("aria-hidden","true");
+}
+function replyToCommission(from){
+ if(!data||data.revealed){setError("Раунд закрыт, ответ на запрос уже нельзя отправить.");return}
+ var shareOptions=teams().filter(function(t){return t.id===from&&t.id!==myteam});
+ if(!shareOptions.length){setError("Комиссия-получатель отсутствует.");return}
+ var ownSent=(data.shares||[]).filter(function(x){return x.stage===data.stage&&x.from===myteam});
+ if(ownSent.length>=2){setError("Лимит передач на этом этапе исчерпан.");return}
+ if(ownSent.some(function(x){return x.to===from})){setError("Ваше донесение уже передано этой комиссии.");return}
+ intelShareTarget=String(from);
+ closeInbox();
+ render();
+ var block=document.getElementById("intelShareBlock");
+ if(block){
+   block.scrollIntoView({behavior:"smooth",block:"center"});
+   block.classList.add("focus-exchange");
+   var target=block.querySelector("#intelShareTarget");if(target)target.value=String(from);
+   var field=block.querySelector("#intelShareText");if(field)field.focus({preventScroll:true});
+   setTimeout(function(){block.classList.remove("focus-exchange")},2200);
+ }
+}
 function intelPanel(){
 var lead=data.privateLead;if(!lead||data.stage<1||data.stage>4)return "";
 var stage=data.stage,active=!data.revealed;
@@ -509,7 +619,8 @@ function render(){if(!room){landing();if(err)root.insertAdjacentHTML("afterbegin
 function valueOf(selector){var x=document.querySelector(selector);return x?x.value:""}
 document.addEventListener("input",function(e){if(e.target.id==="reason")draftReason=e.target.value;if(e.target.id==="challenge")draftChallenge=e.target.value;if(e.target.name==="answer")draftChoice=e.target.value;if(e.target.id==="intelShareText")intelShareText=e.target.value;if(e.target.id==="intelAskText")intelAskText=e.target.value});
 document.addEventListener("change",function(e){if(e.target.name==="answer")draftChoice=e.target.value;if(e.target.id==="intelShareTarget")intelShareTarget=e.target.value;if(e.target.id==="intelAskTarget")intelAskTarget=e.target.value;if(e.target.id==="intelAssessment")intelAssessment=e.target.value;if(e.target.id==="crossSource")draftCrossSource=e.target.value});
-document.addEventListener("click",async function(e){var el=e.target.closest("[data-act]");if(!el)return;var a=el.dataset.act;try{if(a==="qr-show"){showQr();return}if(a==="qr-close"){hideQr();return}if(a==="create"){el.textContent="Создание комнаты…";el.disabled=true;return action("create")};if(a==="open"){var v=valueOf("#linkinput").trim();if(!v)throw Error("Укажите ссылку.");try{var x=new URL(v);v=x.searchParams.get("room")||v}catch(_){}room=v;history.replaceState(null,"",location.pathname+"?room="+encodeURIComponent(room));await poll();return}if(a==="scan-open"){scanDialog(el.dataset.id);return}if(a==="scan-close"){scanClose();return}if(a==="scan-size"){scanFont=Math.max(12,Math.min(21,scanFont+Number(el.dataset.change)));document.getElementById("scanPaper").style.setProperty("--scansize",scanFont+"px");return}
+document.addEventListener("click",async function(e){var el=e.target.closest("[data-act]");if(!el)return;var a=el.dataset.act;try{if(a==="mail-open"){openInbox();return}if(a==="mail-close"){closeInbox();return}if(a==="mail-reply"){replyToCommission(Number(el.dataset.from));return}if(a==="mail-source"){var msg=(data.shares||[]).find(function(x){return x.id===el.dataset.share&&x.to===myteam&&x.stage===data.stage});if(!msg)throw Error("Донесение не найдено");closeInbox();intelShowLead(msg.lead,msg.from);return}
+if(a==="qr-show"){showQr();return}if(a==="qr-close"){hideQr();return}if(a==="create"){el.textContent="Создание комнаты…";el.disabled=true;return action("create")};if(a==="open"){var v=valueOf("#linkinput").trim();if(!v)throw Error("Укажите ссылку.");try{var x=new URL(v);v=x.searchParams.get("room")||v}catch(_){}room=v;history.replaceState(null,"",location.pathname+"?room="+encodeURIComponent(room));await poll();return}if(a==="scan-open"){scanDialog(el.dataset.id);return}if(a==="scan-close"){scanClose();return}if(a==="scan-size"){scanFont=Math.max(12,Math.min(21,scanFont+Number(el.dataset.change)));document.getElementById("scanPaper").style.setProperty("--scansize",scanFont+"px");return}
 if(a==="intel-jump"){var block=document.getElementById(el.dataset.to);if(!block){setError("Передача станет доступна после подключения другой комиссии и начала раунда.");return}block.scrollIntoView({behavior:"smooth",block:"center"});block.classList.add("focus-exchange");var field=block.querySelector("select");if(field)field.focus({preventScroll:true});setTimeout(function(){block.classList.remove("focus-exchange")},1800);return}
 if(a==="intel-self"){intelShowLead(data.privateLead,myteam);return}
 if(a==="intel-host"){var teamN=Number(el.dataset.team),h=(data.stageLeads||[]).find(function(v){return v.team===teamN});if(!h)throw Error("Источника нет");intelShowLead(h.lead,teamN);return}
@@ -518,7 +629,8 @@ if(a==="intel-ask"){var target=Number(intelAskTarget||valueOf("#intelAskTarget")
 if(a==="intel-share"){var target=Number(intelShareTarget||valueOf("#intelShareTarget"));if(!target)throw Error("Выберите получателя");if(intelShareText.trim().length<45)throw Error("Подготовьте обоснованную выписку не короче 45 знаков");return action("share",{target:target,assessment:intelAssessment,summary:intelShareText.trim()})}
 if(a==="intel-answer"){intelShareTarget=String(el.dataset.from);document.getElementById("intelShareTarget").value=intelShareTarget;document.getElementById("intelShareText").focus();return}
 if(a==="join")return action("join",{team:Number(el.dataset.team)});if(a==="next"||a==="reveal"||a==="reset"){if(a==="reset"&&!confirm("Удалить команды, баллы и решения этой сессии?"))return;return action(a)}if(a==="evidence")return action("evidence",{doc:el.dataset.id});if(a==="submit"){var r=draftReason.trim(),choice=Number(draftChoice);if(draftChoice===""||r.length<25)throw Error("Выберите квалификацию и напишите обоснование от 25 знаков.");return action("submit",{choice:choice,reason:r,crossSource:draftCrossSource})}if(a==="grade")return action("grade",{team:Number(el.dataset.team),delta:Number(el.dataset.delta)});if(a==="challenge-team"){window.challengeTarget=Number(el.dataset.team);alert("Выбрана комиссия "+window.challengeTarget+". Напишите возражение в поле и отправьте.");return}if(a==="send-challenge"){if(!window.challengeTarget)throw Error("Сначала выберите комиссию-соперника.");if(draftChallenge.trim().length<35)throw Error("Возражение должно содержать не меньше 35 знаков.");return action("challenge",{target:window.challengeTarget,text:draftChallenge.trim()})}if(a==="copy"){var val=el.dataset.url==="host"?hostUrl():myUrl();try{await navigator.clipboard.writeText(val);el.textContent="Скопировано"}catch(_){prompt("Скопируйте ссылку:",val)}return}}catch(e){setError(e.message)}});
-document.addEventListener("keydown",function(e){if(e.key==="Escape"){scanClose();hideQr()}});document.getElementById("scanReader").addEventListener("click",function(e){if(e.target.id==="scanReader")scanClose()});document.getElementById("footer").addEventListener("click",function(e){if(e.target.id==="footer")hideQr()});
+document.addEventListener("keydown",function(e){if(e.key==="Escape"){scanClose();hideQr();closeInbox()}});document.getElementById("scanReader").addEventListener("click",function(e){if(e.target.id==="scanReader")scanClose()});document.getElementById("footer").addEventListener("click",function(e){if(e.target.id==="footer")hideQr()});
+document.getElementById("inboxDialog").addEventListener("click",function(e){if(e.target.id==="inboxDialog")closeInbox()});
 setInterval(function(){if(room&&!busy)poll()},4500);setInterval(function(){if(data){var z=document.getElementById("timer");if(z)z.textContent=clock(data.deadline)}},1000);poll();
 })();
 </script></body></html>
