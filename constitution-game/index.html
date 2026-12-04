@@ -222,7 +222,7 @@ function render(d){let out=header(d);const guest=!d.host&&!d.player;
  else if(!d.question)out+=board(d);
  if(!guest&&d.phase!=="lobby"&&d.phase!=="finished")out+=scores(d);
  if(d.host&&["round1","round2","super"].includes(d.phase)&&!d.question)out+='<p class="tools"><button id="reset">Сбросить игру</button><button id="joinCopy">Ссылка студентов</button><button id="hostCopy">Секретная ссылка ведущего</button></p>';
- if(d.question&&!guest)out+=panel(d);
+ if(d.question&&!guest){const playerBoard=d.player&&!d.host&&["round1","round2"].includes(d.phase)&&!d.buzzOpen&&!d.buzzActiveTeam;if(playerBoard){out+=board(d);if(d.revealed)out+='<div class="box"><div class="label">Правильный ответ</div><p>'+esc(d.question.answer)+'</p><p class="hint">'+esc(d.question.explanation)+' · '+esc(d.question.article)+'</p></div>';else out+='<p class="hint">Вопрос завершён. Ожидайте следующего вопроса ведущего.</p>';}else out+=panel(d);}
  $("app").innerHTML=out+'<footer>Учебная игра НИУ «МЭИ» · <a href="https://www.minjust.gov.ru/ru/documents/8011/" rel="noopener" target="_blank">Конституция Российской Федерации</a></footer>';
  bind(d);updateClock()}
 function bind(d){$("theme")?.addEventListener("click",toggleTheme);$("home")?.addEventListener("click",home);$("join")?.addEventListener("click",()=>act("join",{name:$("name").value.trim(),team:Number($("team").value)}));$("start")?.addEventListener("click",()=>act("start"));$("joinCopy")?.addEventListener("click",()=>copy(joinLink()));$("hostCopy")?.addEventListener("click",()=>copy(hostLink()));
