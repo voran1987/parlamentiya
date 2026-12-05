@@ -72,7 +72,7 @@ async function api(action,values={}){
  const b={action,...values};if(action!=='create'){b.code=values.code||auth?.code;b.token=values.token||auth?.token;}
  let last='';
  for(let i=0;i<3;i++){
-  const r=await fetch(API,{method:'POST',headers:{'Content-Type':'application/json','apikey':KEY,'Authorization':'Bearer '+KEY},body:JSON.stringify(b),cache:'no-store'});
+  const r=await fetch(API,{method:'POST',headers:{'Content-Type':'application/json','apikey':KEY},body:JSON.stringify(b),cache:'no-store'});
   const j=await r.json().catch(()=>({error:'Некорректный ответ сервера'}));
   if(r.ok)return j;
   last=j.error||'Ошибка сервера';
