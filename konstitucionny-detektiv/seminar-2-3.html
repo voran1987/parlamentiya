@@ -1,0 +1,263 @@
+<!doctype html>
+<html lang="ru"><head>
+<meta charset="UTF-8"><meta name="viewport" content="width=device-width,initial-scale=1">
+<meta name="theme-color" content="#193a4c">
+<title>Правовой детектив · Семинар 2.3</title>
+<style>
+:root{--ink:#193449;--wine:#8b3e46;--gold:#ab8758;--paper:#fbfaf7;--bg:#eeeae2;--line:#d6d3cc;--muted:#5e707b;--green:#177363}
+*{box-sizing:border-box}html{scroll-behavior:smooth}
+body{margin:0;color:var(--ink);font:15px/1.58 "Segoe UI",Arial,sans-serif;background:radial-gradient(circle at 100% -10%,#dce4e2 0,transparent 30%),repeating-linear-gradient(90deg,transparent 0 42px,#8c97910c 43px 44px),var(--bg)}
+h1,h2,h3,p{margin-top:0}h1,h2,h3{font-family:Georgia,"Times New Roman",serif;letter-spacing:-.3px}h1{font-size:clamp(32px,5vw,57px);line-height:1.04;margin-bottom:18px}h2{font-size:clamp(23px,3vw,32px);line-height:1.18}h3{font-size:20px;margin-bottom:8px}p{line-height:1.66}a{color:inherit}button,input,select,textarea{font:inherit}button{cursor:pointer;background:var(--ink);color:#fff;font-weight:700;border:1px solid var(--ink);border-radius:8px;padding:12px 17px;min-height:44px;transition:background .15s,transform .15s}button:hover:not(:disabled){background:#305772;transform:translateY(-1px)}button:disabled{opacity:.42;cursor:not-allowed}button.alt{color:var(--ink);background:var(--paper);border-color:#b6c4c6}button.alt:hover{background:#e8eff0}button.danger{background:#8c3944;border-color:#8c3944}button.slim{padding:9px 13px;font-size:12px;min-height:37px}button.wide{width:100%}button:focus-visible,input:focus-visible,textarea:focus-visible,select:focus-visible,a:focus-visible,summary:focus-visible{outline:3px solid #bc9567;outline-offset:3px}
+.top{display:flex;justify-content:space-between;align-items:center;gap:14px;flex-wrap:wrap;background:#fbfaf6;border-bottom:3px solid #ad8d65;padding:10px clamp(17px,3vw,54px);box-shadow:0 3px 20px #16304012}
+.mark{display:flex;align-items:center;gap:11px;text-decoration:none}.logo{width:43px;height:43px;border:1px solid #ba9b7b;display:grid;place-items:center;background:#efe5d6;color:var(--wine);font:700 29px Georgia,serif}.mark strong{display:block;font:700 17px Georgia,serif}.mark small{display:block;font-size:11px;color:var(--muted)}
+.tabs{display:flex;align-items:center;gap:8px;flex-wrap:wrap}.tabs a{font-size:12px;font-weight:800;text-decoration:none;padding:7px 12px;border:1px solid #d5dbdb;border-radius:20px}.tabs a.on{background:var(--ink);border-color:var(--ink);color:white}.tabs a.sub{border-color:#b78482;color:#7e3741}.tabs a.sub.on{color:white;background:var(--wine)}
+.wrap{max-width:1220px;margin:auto;padding:26px clamp(13px,3vw,38px) 55px}
+.hero{background:#fbfaf7;display:grid;grid-template-columns:1.7fr .6fr;min-height:235px;gap:20px;align-items:center;padding:clamp(20px,4vw,47px);border:1px solid #d8d1c5;border-left:7px solid var(--wine);margin-bottom:20px}.hero:after{content:"§";font:bold 180px/1 Georgia,serif;color:#b29c781d;text-align:center}.hero p{color:#536b78;max-width:700px;font-size:16px;margin-bottom:0}
+.eyebrow{font-size:11px;font-weight:900;letter-spacing:1.7px;color:var(--wine);text-transform:uppercase;margin-bottom:10px}
+.sheet{background:var(--paper);border:1px solid var(--line);padding:clamp(18px,2.4vw,30px);margin:14px 0;box-shadow:0 7px 18px #253c4510}
+.sheet h2{margin-bottom:18px}.sheet h3{margin-top:0}
+.cols{display:grid;grid-template-columns:1.18fr .82fr;gap:18px}.two{display:grid;grid-template-columns:1fr 1fr;gap:16px}.minor{font-size:12px;color:var(--muted)}.lead{font-size:17px}
+.alert{padding:14px 18px;border-left:4px solid var(--gold);background:#f3ede3;margin:16px 0}.alert.bad{border-color:#b44343;background:#fff0ed}.alert.good{border-color:var(--green);background:#edf4ef}
+.actions{display:flex;align-items:center;gap:10px;flex-wrap:wrap;margin:15px 0}.tag{display:inline-block;font-size:11px;font-weight:900;background:#e6edf0;color:#3c5a68;padding:5px 10px;border-radius:20px}.tag.green{color:#14664e;background:#dfece7}.tag.red{color:#92454a;background:#f5e6e5}
+.field{display:block;width:100%;margin:7px 0 15px;padding:11px 13px;background:#fff;border:1px solid #bac8cb;border-radius:6px;color:var(--ink)}textarea.field{min-height:115px;resize:vertical;line-height:1.6}label{font-weight:700;font-size:13px;display:block;margin-bottom:6px}
+.timeline{display:grid;grid-template-columns:repeat(8,minmax(0,1fr));gap:5px;margin:17px 0 21px}.tick{border-top:5px solid #d0d5d3;padding-top:10px;text-align:left;background:transparent;color:var(--muted);border-left:0;border-bottom:0;border-right:0;border-radius:0;font:700 11px/1.33 "Segoe UI",Arial,sans-serif;min-height:72px;padding-left:2px;padding-right:2px}.tick strong{display:block;font-size:15px;color:inherit;margin-bottom:4px}.tick.done{border-top-color:#6e8f91}.tick.current{border-top-color:var(--wine);color:var(--wine)}button.tick:hover{background:#ffffff80}
+.meta{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:12px}.metric{border-top:2px solid #b2bfc0;padding-top:7px}.metric strong{display:block;font:700 27px Georgia,serif}.metric small{font-size:11px;color:var(--muted)}
+.casehead{border-top:5px solid var(--wine);padding-top:17px;position:relative}.casehead:after{content:"МАТЕРИАЛЫ ДЕЛА";position:absolute;top:15px;right:4px;color:#a27e7860;letter-spacing:2px;font:900 11px/1 "Segoe UI",Arial,sans-serif}.casehead p{font-size:17px;line-height:1.75}.casehead h2{max-width:80%}
+.evidence{background:#f6f0e5;border:1px dashed #b6a58b;padding:23px;margin-top:12px}.evidence .stamp{color:var(--wine);letter-spacing:2px;font-weight:900;font-size:11px}.evidence h3{font-size:23px}.evidence p{font-size:16px}
+.questions{counter-reset:q}.question{counter-increment:q;border-bottom:1px solid #e0dfd9;padding:16px 0}.question:before{content:counter(q,decimal-leading-zero);font:700 15px Georgia,serif;display:inline-block;color:var(--wine);margin-right:12px}.question label{display:inline;font-size:15px}.question textarea{margin-top:10px}.answer{border-left:3px solid #b0bec1;background:#f6f7f6;padding:10px 15px;margin:9px 0;white-space:pre-wrap;overflow-wrap:anywhere}
+.room{display:grid;grid-template-columns:240px 1fr;gap:20px;align-items:center}.room img{width:225px;height:225px;max-width:100%;border:1px solid #d9e0dc;padding:8px;background:#fff}
+.roomlink{font-size:12px;overflow-wrap:anywhere;background:#eef2f1;padding:13px;border:1px solid #d3dddc}
+.groups{width:100%;border-collapse:collapse;font-size:13px}.groups th{text-align:left;color:#536976;background:#eff1ef;font-size:11px;letter-spacing:.5px}.groups th,.groups td{padding:10px 11px;border-bottom:1px solid #e2e4df;vertical-align:top}.groups b{font-weight:800}
+.pair{display:grid;grid-template-columns:1fr 1fr;gap:14px}.minirow{display:flex;gap:10px;align-items:center;justify-content:space-between;border-bottom:1px solid #dce1de;padding:12px 0}.minirow .tag{flex-shrink:0}
+.grade{display:grid;grid-template-columns:minmax(0,1fr) 80px;gap:10px;align-items:center;padding:8px 0;border-bottom:1px solid #e3e1dc}.grade input{text-align:center;width:78px;margin:0}.grade label{margin:0;line-height:1.35}.grading{border:1px solid #e1dfd7;padding:15px;margin:12px 0;background:#fff}
+details summary{cursor:pointer;font-weight:800;color:var(--ink);padding:13px 0;line-height:1.5}details summary:hover{color:var(--wine)}details{border-bottom:1px solid #dde0dc}details>div{padding-bottom:14px}
+.source{font-size:12px;color:var(--muted);margin:10px 0}.footer{font-size:12px;color:var(--muted);padding:20px 0 0;border-top:1px solid #d8d6cf;margin-top:24px}
+@media(max-width:820px){.hero{grid-template-columns:1fr;min-height:unset}.hero:after{display:none}.cols,.two,.pair,.room{grid-template-columns:1fr}.timeline{display:flex;gap:7px;overflow-x:auto;padding-bottom:12px}.tick{flex:0 0 112px}.casehead h2{max-width:100%}.casehead:after{display:none}}
+@media(max-width:520px){.top{padding:12px}.tabs{gap:4px}.tabs a{padding:6px 9px}.room img{width:185px;height:185px}.sheet{padding:17px}.groups th,.groups td{padding:7px 4px;font-size:11px}.meta{grid-template-columns:1fr 1fr}.hero{padding:23px}.wrap{padding-top:14px}}
+</style></head>
+<body><header class="top">
+<a class="mark" href="./"><span class="logo">§</span><span><strong>Правовой детектив</strong><small>Семинары и юридические расследования</small></span></a>
+<nav class="tabs" aria-label="Разделы"><a href="./">МЭИ</a><a href="./guu.html">ГУУ</a><a href="./law.html">Право 2.2</a><a class="on sub" href="./seminar-2-3.html">Семинар 2.3</a></nav>
+</header><main class="wrap" id="app"></main>
+<script>
+"use strict";
+const API='https://logzbhhftwvqsrqvmnik.supabase.co/functions/v1/legal-seminar-23';
+const KEY='sb_publishable_gUO0b5EHdgs_vS39Iqi4pQ_tU-7tPuw';
+const BASE='https://voran1987.github.io/parlamentiya/konstitucionny-detektiv/seminar-2-3.html';
+const ROOT=document.getElementById('app');
+const NAMES=['Группа 1','Группа 2','Группа 3','Группа 4','Группа 5','Группа 6'];
+const PHASE=[{name:'Введение',min:8,desc:'Правила, подключение команд и распределение ролей. В группе: аналитик фактов, эксперт по нормам, эксперт по доказательствам, докладчик; при пяти участниках — секретарь.'},
+{name:'Лизунов · первая версия',min:15,desc:'Изучите исходную фабулу. Не делайте окончательных выводов по одной сумме ущерба: определите, каких фактов недостаёт.'},
+{name:'Лизунов · новые доказательства',min:15,desc:'Каждая команда получает собственную карточку. Пересмотрите первую версию и обоснуйте изменение квалификации.'},
+{name:'Сопоставление решений',min:12,desc:'Докладчики сравнивают четыре варианта обстоятельств. До 90 секунд на группу. Объясните, почему одинаковая общая сумма приводит к разным выводам.'},
+{name:'Соучастие · первая версия',min:14,desc:'Разберите действия Фомина, Иванова и Ярова. Установите роли и признаки кражи по действующему уголовному праву.'},
+{name:'Соучастие · новые сведения',min:10,desc:'Получите карточку о Ярове, измените предварительную квалификацию только при наличии доказательств.'},
+{name:'Защита заключений',min:12,desc:'Три группы выступают с итоговым заключением, остальные задают возражения. Готовят два обобщающих ответа.'},
+{name:'Итоги',min:4,desc:'Преподаватель оценивает решения и открывает общий разбор.'}];
+const INVITE=new URLSearchParams(location.search).get('join')?.toUpperCase()||'';
+const HASH=new URLSearchParams(location.hash.slice(1));
+const stored=(k)=>{try{return JSON.parse(localStorage.getItem(k)||'null')}catch{return null}};
+let auth=HASH.get('host')&&HASH.get('room')?{role:'host',code:HASH.get('room'),token:HASH.get('host')}:(INVITE?stored('law23_team_'+INVITE):stored('law23_host'));
+if(INVITE && auth?.role!=='team')auth=null;
+let state=null,loading=false,error='',lastRevision=-1,timer=null,poller=null,scoringDraft={};
+const e=(x)=>String(x??'').replace(/[&<>"']/g,ch=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;','"':'&quot;'}[ch]));
+const time=(s)=>{const a=Math.max(0,Math.floor(s/60)),b=Math.max(0,Math.floor(s%60));return String(a).padStart(2,'0')+':'+String(b).padStart(2,'0')};
+const joinUrl=()=>BASE+'?join='+encodeURIComponent(auth.code);
+const secretUrl=()=>BASE+'#room='+encodeURIComponent(auth.code)+'&host='+encodeURIComponent(auth.token);
+const storage=()=>auth?.role==='host'?'law23_host':'law23_team_'+auth?.code;
+const panel=(s,cls='')=>'<section class="sheet '+cls+'">'+s+'</section>';
+const shell=(title,desc,more='')=>'<div class="hero"><div><div class="eyebrow">МЭИ · Правоведение · Тема 2.3</div><h1>'+title+'</h1><p>'+desc+'</p></div></div>'+more;
+function alertMessage(t){error=t;render();}
+async function api(action,values={}){
+ const b={action,...values};if(action!=='create'){b.code=values.code||auth?.code;b.token=values.token||auth?.token;}
+ let last='';
+ for(let i=0;i<3;i++){
+  const r=await fetch(API,{method:'POST',headers:{'Content-Type':'application/json','apikey':KEY,'Authorization':'Bearer '+KEY},body:JSON.stringify(b),cache:'no-store'});
+  const j=await r.json().catch(()=>({error:'Некорректный ответ сервера'}));
+  if(r.ok)return j;
+  last=j.error||'Ошибка сервера';
+  if(r.status===409&&(/одновременно|Состояние изменилось|Повторите вход/.test(last))&&i<2){await new Promise(ok=>setTimeout(ok,180+180*i));continue}
+  throw Error(last);
+ }
+ throw Error(last);
+}
+async function create(){
+ if(loading)return;loading=true;
+ try{const x=await api('create');auth={role:'host',code:x.state.code,token:x.token};localStorage.setItem(storage(),JSON.stringify(auth));history.replaceState(null,'',BASE+'#room='+auth.code+'&host='+auth.token);state=x.state;lastRevision=state.revision;error='';render();start();}
+ catch(ex){alertMessage(ex.message)}finally{loading=false}
+}
+async function join(){
+ if(loading)return;
+ const code=(document.getElementById('roomCode')?.value||INVITE||'').trim().toUpperCase();
+ const team=document.getElementById('teamChoice')?.value||'';
+ if(!/^[A-Z0-9]{6}$/.test(code)){alertMessage('Откройте QR-ссылку или введите шестизначный код комнаты.');return;}
+ loading=true;
+ try{const x=await api('join',{code,team});auth={role:'team',code,team,token:x.token};localStorage.setItem(storage(),JSON.stringify(auth));history.replaceState(null,'',BASE+'?join='+code);state=x.state;lastRevision=state.revision;error='';render();start()}
+ catch(ex){alertMessage(ex.message)}finally{loading=false}
+}
+async function refresh(force=false){
+ if(!auth)return;
+ try{
+  const x=await api('state');
+  if(!state||x.state.revision!==lastRevision||force){
+    state=x.state;lastRevision=state.revision;
+    const a=document.activeElement;
+    if(a?.tagName==='TEXTAREA'||a?.tagName==='INPUT'){renderPending=true;return}
+    error='';render();
+  }
+ }catch(ex){if(force)alertMessage(ex.message)}
+}
+let renderPending=false;
+document.addEventListener('focusout',()=>{if(renderPending){renderPending=false;setTimeout(()=>{if(!['TEXTAREA','INPUT'].includes(document.activeElement?.tagName))render()},40)}});
+function start(){
+ if(poller)clearInterval(poller);
+ if(timer)clearInterval(timer);
+ poller=setInterval(()=>refresh(),4500);
+ timer=setInterval(updateClock,1000);
+}
+function updateClock(){
+ if(!state)return;
+ const el=document.getElementById('clock');
+ if(!el)return;
+ const passed=Math.max(0,Math.floor((Date.now()-new Date(state.stageStarted).getTime())/1000));
+ const remain=PHASE[state.stage].min*60-passed;
+ el.textContent=(remain<0?'+':'')+time(Math.abs(remain));
+ el.style.color=remain<0?'#ab4551':'#193449';
+}
+function logout(){
+ if(!confirm('Выйти с этого устройства? Серверная комната и ответы сохранятся.'))return;
+ localStorage.removeItem(storage());auth=null;state=null;lastRevision=-1;if(poller)clearInterval(poller);if(timer)clearInterval(timer);history.replaceState(null,'',BASE);render();
+}
+function home(){
+ return shell('Административное или уголовное?','Онлайн-семинар на 90 минут. Шесть команд расследуют два дела из практикума Васенкова, получают разные дополнительные обстоятельства и защищают юридическую квалификацию.',
+ '<section class="cols">'+panel('<div class="eyebrow">Для преподавателя</div><h2>Открыть занятие</h2><p>Создайте отдельную игровую комнату. QR-код появится для участников, а вам откроются таймер, ответы и оценочная ведомость.</p><button class="wide" onclick="create()">Создать новую игру</button>')+
+ panel('<div class="eyebrow">Для студентов</div><h2>Войти в команду</h2><p>Перейдите по QR или используйте шестизначный код с экрана преподавателя.</p><label for="roomCode">Код комнаты</label><input id="roomCode" class="field" placeholder="Например, A4B7C9" maxlength="6" value="'+e(INVITE)+'"><label for="teamChoice">Команда</label><select class="field" id="teamChoice">'+NAMES.map(t=>'<option>'+e(t)+'</option>').join('')+'</select><button class="wide" onclick="join()">Войти в игру</button>')+'</section>'+
+ panel('<div class="eyebrow">90 минут · структура семинара</div>'+timeline(0,false)+'<p class="minor">Оба дела и семь дополнительных карточек перенесены из ранее подготовленного комплекта. Ответы отправляются единожды от команды; переходами управляет преподаватель.</p>'));
+}
+function timeline(current,host){
+ return '<div class="timeline" aria-label="Этапы семинара">'+PHASE.map((p,i)=>(host?'<button type="button" class="tick ':'<div class="tick ')+(i===current?'current':i<current?'done':'')+'"'+(host?' onclick="goStage('+i+')" title="Открыть этап '+(i+1)+'"':'')+'><strong>'+String(i+1).padStart(2,'0')+'</strong>'+e(p.name)+'<div>'+p.min+' мин</div>'+(host?'</button>':'</div>')).join('')+'</div>';
+}
+function currentStage(){
+ return panel('<div class="eyebrow">Этап '+(state.stage+1)+' из 8 · '+PHASE[state.stage].min+' минут</div><h2>'+e(PHASE[state.stage].name)+'</h2><p>'+e(PHASE[state.stage].desc)+'</p><div class="meta"><div class="metric"><strong id="clock">--:--</strong><small>Осталось по плану</small></div><div class="metric"><strong>'+Number(state.groups.filter(x=>x.joined>0).length)+'/6</strong><small>Подключились группы</small></div><div class="metric"><strong>'+Number(state.groups.filter(x=>x.submitted).length)+'/6</strong><small>Ответили на текущем этапе</small></div></div>');
+}
+function casePanel(c){if(!c)return '';return panel('<div class="casehead"><div class="eyebrow">Учебное дело</div><h2>'+e(c.title)+'</h2><p>'+e(c.text)+'</p><div class="source">'+e(c.source)+'</div><div class="tag">'+e(c.norm)+'</div></div>');}
+function cardPanel(c){if(!c)return '';return panel('<div class="eyebrow">Ваше новое доказательство · '+e(c.code)+'</div><div class="evidence"><div class="stamp">ДОПОЛНИТЕЛЬНЫЕ ОБСТОЯТЕЛЬСТВА</div><h3>'+e(c.title)+'</h3><p>'+e(c.text)+'</p></div><p class="minor">Карточка выдана только вашей группе. Другие команды могут получить иные обстоятельства.</p>');}
+function answersBlock(phase, answers,questions){
+ if(!answers)return '';
+ return '<div class="alert good"><b>Ответ сохранён.</b> Все участники группы видят единое заключение. Исправление после сдачи не предусмотрено.</div>'+
+ (questions||[]).map((q,i)=>'<div class="question"><label>'+e(q)+'</label><div class="answer">'+e(answers.answers[i])+'</div></div>').join('');
+}
+function questionsForm(){
+ const phase=state.stage,qs=state.questions||[];
+ if(!qs.length)return '';
+ const submitted=state.myAnswers?.[String(phase)];
+ if(submitted)return panel('<div class="eyebrow">Зафиксированное заключение</div>'+answersBlock(phase,submitted,qs));
+ let s='<div class="eyebrow">Один общий ответ от команды</div><h2>Зафиксируйте вашу позицию</h2><p class="minor">Все ответы заполняются до перехода на следующий этап. Согласуйте текст внутри команды до отправки.</p><div class="questions">';
+ qs.forEach((q,i)=>s+='<div class="question"><label for="answer'+i+'">'+e(q)+'</label><textarea class="field" id="answer'+i+'" placeholder="Юридически обоснованный ответ · не менее 20 символов"></textarea></div>');
+ s+='</div><button class="wide" onclick="submitAnswers()">Сдать общее решение команды</button>';return panel(s);
+}
+function prevAnswers(){
+ const entries=Object.entries(state.myAnswers||{});
+ if(!entries.length)return '';
+ return panel('<div class="eyebrow">История работы группы</div><h2>Ранее представленные заключения</h2>'+entries.map(([key,data])=>'<details><summary>Этап '+(Number(key)+1)+' · '+e(PHASE[Number(key)]?.name||'Ответ')+'</summary><div>'+((phaseQuestions(Number(key))||[]).map((q,i)=>'<div class="question"><b>'+e(q)+'</b><p class="answer">'+e(data.answers?.[i]||'—')+'</p></div>').join(''))+'</div></details>').join(''));
+}
+const QS={
+1:['Одно хищение или несколько эпизодов? Какие сведения необходимо установить?','Определяет ли общий ущерб 7 000 руб. автоматически уголовную ответственность?','Какие три документа или свидетельства нужно истребовать?'],
+2:['Как изменилась квалификация после вашей карточки? Назовите норму и юридически значимые признаки.','Какое конкретное доказательство стало решающим?','Какие дополнительные обстоятельства следовало бы проверить?'],
+4:['Определите роль Фомина, Иванова и Ярова по их действиям.','Какие факты подтверждают или опровергают предварительный сговор и незаконное проникновение?','Может ли Фомин быть соисполнителем, если он сам не уносил технику? Объясните.'],
+5:['Как новая карточка меняет юридическую оценку действий Ярова?','Что требуется доказать для обоснованного вывода, и чего пока не хватает?'],
+6:['Сопоставьте оба дела: какое значение имеет отделение факта от предположения?','Сформулируйте общий принцип квалификации и подготовьте короткую защиту перед аудиторией.']
+};
+function phaseQuestions(p){return QS[p]||[];}
+function scoreBoard(){
+ const s=state.scores||{};
+ return panel('<div class="eyebrow">Итоговая ведомость</div><h2>Результаты шести команд</h2><table class="groups"><thead><tr><th>Команда</th><th>Баллы</th></tr></thead><tbody>'+NAMES.map(t=>'<tr><td>'+e(t)+'</td><td><b>'+Number(s[t]?.total||0)+'/100</b></td></tr>').join('')+'</tbody></table>');
+}
+function teamView(){
+ const idx=state.stage;
+ let top=shell('Кабинет '+e(state.team),'Работа ведётся совместно. Ответы всех участников команды сохраняются как единое заключение.');
+ top+=timeline(idx,false)+currentStage();
+ top+=panel('<div class="eyebrow">Ваша команда</div><h2>'+e(state.team)+'</h2><div class="actions"><span class="tag green">Подключено к комнате '+e(state.code)+'</span><span class="tag">Баллы '+state.myScore+'/100</span><button class="alt slim" onclick="logout()">Выйти</button></div>');
+ if(idx===0)top+=panel('<h2>Распределите роли</h2><p>Аналитик фактов, эксперт по КоАП/УК, проверяющий доказательства, докладчик, при необходимости — секретарь. Дождитесь открытия первого дела преподавателем.</p>');
+ if(idx>=1)top+=casePanel(state.case1);
+ if(idx===2||idx===3||idx>=4)top+=cardPanel(state.card1);
+ if(idx>=4)top+=casePanel(state.case2);
+ if(idx>=5)top+=cardPanel(state.card2);
+ if([1,2,4,5,6].includes(idx))top+=questionsForm();
+ if(idx===3)top+=panel('<div class="eyebrow">Публичная дискуссия</div><h2>Сравните решения</h2><p>Докладчик каждой группы объясняет, какой новый факт изменил квалификацию по делу Лизунова. На выступление — до 90 секунд. Обсуждение проходит устно, экран сохраняет ваши ранее сданные ответы.</p>');
+ if(idx===6)top+=panel('<div class="eyebrow">Мини-заседание</div><h2>Защитите выводы</h2><p>Сопоставьте разные роли при краже и разные варианты мелкого хищения. Выберите одного докладчика. Другие команды готовят вопросы и возражения.</p>');
+ if(idx===7)top+=state.released?scoreBoard()+panel('<div class="eyebrow">Методический разбор открыт</div><h2>Почему ответы могут различаться</h2><p>'+e(state.key?.first)+'</p><h3>Карточки по делу 1</h3>'+(state.key?.variants1||[]).map(x=>'<p class="answer">'+e(x)+'</p>').join('')+'<h3>Дело 2</h3><p>'+e(state.key?.second)+'</p>'+(state.key?.variants2||[]).map(x=>'<p class="answer">'+e(x)+'</p>').join('')):panel('<h2>Ожидание общего разбора</h2><p>Результаты остальных команд откроет преподаватель после подведения итогов.</p>');
+ if(idx!==0)top+=prevAnswers();
+ return top;
+}
+async function submitAnswers(){
+ if(loading||!state)return;
+ const stage=state.stage, answers=(state.questions||[]).map((_,i)=>document.getElementById('answer'+i)?.value.trim()||'');
+ if(answers.some(s=>s.length<20)){alertMessage('Каждый ответ должен содержать минимум 20 символов.');return;}
+ if(!confirm('Отправить ответы от всей группы? После отправки их нельзя изменить.'))return;
+ loading=true;
+ try{const x=await api('submit',{stage,answers});state=x.state;lastRevision=state.revision;error='';render()}
+ catch(ex){alertMessage(ex.message)}finally{loading=false}
+}
+async function goStage(num){
+ if(loading||num===state.stage)return;
+ if(!confirm('Открыть этап «'+PHASE[num].name+'» сразу для всех шести групп? Это изменит доступность материалов и формы ответов.'))return;
+ loading=true;
+ try{const x=await api('stage',{stage:num});state=x.state;lastRevision=state.revision;error='';render()}
+ catch(ex){alertMessage(ex.message)}finally{loading=false}
+}
+async function release(){
+ if(!confirm('Открыть всем командам методический разбор и оценки?'))return;
+ loading=true;
+ try{const x=await api('release');state=x.state;lastRevision=state.revision;error='';render()}
+ catch(ex){alertMessage(ex.message)}finally{loading=false}
+}
+function hostAnswerList(){
+ const a=state.allAnswers||{};
+ let html='<div class="eyebrow">Ответы участников</div><h2>Заключения шести групп</h2>';
+ html+=NAMES.map(team=>'<details><summary>'+e(team)+' · '+Object.keys(a[team]||{}).length+' письменных этапов</summary><div>'+
+ Object.entries(a[team]||{}).sort((a,b)=>Number(a[0])-Number(b[0])).map(([p,item])=>'<div class="eyebrow" style="margin-top:20px">Этап '+(Number(p)+1)+' · '+e(PHASE[Number(p)]?.name)+'</div>'+phaseQuestions(Number(p)).map((q,i)=>'<div class="question"><b>'+e(q)+'</b><p class="answer">'+e(item.answers?.[i]||'—')+'</p></div>').join('')).join('')+'</div></details>').join('');
+ return panel(html);
+}
+function grading(){
+ const r=state.rubric||[],scores=state.scores||{};
+ return panel('<div class="eyebrow">Преподаватель · оценочная ведомость</div><h2>100 баллов по шести критериям</h2><p class="minor">Оценки выставляются вручную, автоматическая проверка открытых ответов не используется.</p>'+
+ NAMES.map((team,i)=>'<details><summary>'+e(team)+' · '+Number(scores[team]?.total||0)+'/100</summary><div class="grading">'+r.map((item,k)=>'<div class="grade"><label for="grade'+i+'_'+k+'">'+e(item.name)+' <span class="minor">(0–'+item.max+')</span></label><input class="field" type="number" min="0" max="'+item.max+'" id="grade'+i+'_'+k+'" value="'+Number(scores[team]?.values?.[k]||0)+'"></div>').join('')+'<div class="actions"><button class="slim" onclick="grade('+i+')">Сохранить оценку '+e(team)+'</button></div></div></details>').join(''));
+}
+async function grade(i){
+ if(loading)return;
+ const team=NAMES[i],rub=state.rubric||[];
+ const values=rub.map((x,k)=>Number(document.getElementById('grade'+i+'_'+k)?.value));
+ if(values.some((n,k)=>!Number.isInteger(n)||n<0||n>rub[k].max)){alertMessage('Каждый балл должен быть целым числом в пределах критерия.');return;}
+ loading=true;
+ try{const x=await api('grade',{team,values});state=x.state;lastRevision=state.revision;error='';render()}
+ catch(ex){alertMessage(ex.message)}finally{loading=false}
+}
+function teacherKey(){
+ const k=state.key||{};
+ return panel('<div class="eyebrow">Только для преподавателя · не показывать до обсуждения</div><details><summary>Методический ключ и решения вариантов</summary><div><h3>Дело 1</h3><p>'+e(k.first)+'</p>'+(k.variants1||[]).map(x=>'<p class="answer">'+e(x)+'</p>').join('')+'<h3>Дело 2</h3><p>'+e(k.second)+'</p>'+(k.variants2||[]).map(x=>'<p class="answer">'+e(x)+'</p>').join('')+'<p class="minor">'+e(k.notes)+'</p></div></details>');
+}
+function hostView(){
+ const idx=state.stage,joined=state.groups.reduce((n,x)=>n+x.joined,0);
+ let body=shell('Кабинет преподавателя','Два дела, семь дополнительных карточек, общий таймер по этапам, одна письменная работа от каждой группы. Все результаты сохраняются в отдельной комнате.');
+ body+=timeline(idx,true);
+ body+=currentStage();
+ body+=panel('<div class="eyebrow">Сессия '+e(state.code)+' · '+joined+' подключённых устройств</div><h2>Подключение по QR</h2><div class="room"><img loading="lazy" alt="QR-код входа в семинар" src="https://api.qrserver.com/v1/create-qr-code/?size=280x280&margin=12&data='+encodeURIComponent(joinUrl())+'"><div><p>Студенты сканируют QR-код и выбирают команду. Ручной ввод кода не требуется.</p><div class="roomlink">'+e(joinUrl())+'</div><div class="actions"><button class="alt slim" onclick="copyText(joinUrl())">Копировать ссылку для студентов</button><button class="alt slim" onclick="copyText(state.code)">Копировать код</button></div><details><summary>Секретная ссылка преподавателя (для второго компьютера)</summary><div><p class="alert bad">Не показывайте секретную ссылку студентам. Она предоставляет управление сессией.</p><div class="roomlink">'+e(secretUrl())+'</div><button class="alt slim" onclick="copyText(secretUrl())">Скопировать секретную ссылку</button></div></details></div></div>');
+ body+=panel('<div class="eyebrow">Управление семинаром</div><div class="actions"><button '+(idx===0?'disabled':'')+' class="alt" onclick="goStage('+Math.max(0,idx-1)+')">Предыдущий этап</button><button '+(idx===7?'disabled':'')+' onclick="goStage('+Math.min(7,idx+1)+')">Открыть следующий этап</button>'+(idx===7?'<button class="danger" '+(state.released?'disabled':'')+' onclick="release()">Открыть общий разбор и баллы</button>':'')+'<button class="alt" onclick="refresh(true)">Обновить</button><button class="alt" onclick="logout()">Выйти</button></div><p class="minor">Этапы переключаются для всех команд одновременно. Таймер показывает рекомендованное время и не прерывает работу автоматически.</p>');
+ body+=panel('<div class="eyebrow">Табло ведущего</div><h2>Ход работы команд</h2><table class="groups"><thead><tr><th>Команда</th><th>Устройств</th><th>Карточка 1 / 2</th><th>Ответ на этап</th><th>Баллы</th></tr></thead><tbody>'+state.groups.map(x=>'<tr><td><b>'+e(x.name)+'</b></td><td>'+x.joined+'</td><td>'+e(x.variant1)+' / '+e(x.variant2)+'</td><td>'+(x.submitted?'<span class="tag green">Получен</span>':idx===0||idx===3||idx===7?'<span class="tag">Не требуется</span>':'<span class="tag red">Ожидается</span>')+'</td><td><b>'+x.score+'/100</b></td></tr>').join('')+'</tbody></table>');
+ if(idx>=1)body+=casePanel(state.case1);
+ if(idx>=4)body+=casePanel(state.case2);
+ body+=hostAnswerList();
+ if(idx>=6)body+=grading();
+ body+=teacherKey();
+ body+=panel('<div class="eyebrow">Дополнительные карточки</div><details><summary>Посмотреть все варианты новых обстоятельств</summary><div><h3>Лизунов</h3>'+(state.cards1||[]).map(x=>'<div class="alert"><b>'+e(x.code)+'. '+e(x.title)+'</b><p>'+e(x.text)+'</p></div>').join('')+'<h3>Соучастие</h3>'+(state.cards2||[]).map(x=>'<div class="alert"><b>'+e(x.code)+'. '+e(x.title)+'</b><p>'+e(x.text)+'</p></div>').join('')+'</div></details>');
+ return body;
+}
+async function copyText(s){try{await navigator.clipboard.writeText(s);alert('Ссылка скопирована')}catch{prompt('Скопируйте текст',s)}}
+function render(){
+ ROOT.innerHTML=(state&&auth?(auth.role==='host'?hostView():teamView()):home())+(error?'<div class="alert bad" role="alert">'+e(error)+'</div>':'')+'<div class="footer">Практикум / отв. ред. В. А. Васенков. М.: Юристъ, 2007. Раздел III, задача № 21; раздел VII, задача № 10. Дополнительные карточки — учебная адаптация.</div>';
+ updateClock();
+}
+render();
+if(auth){refresh(true).then(start).catch(()=>start())}
+</script></body></html>
