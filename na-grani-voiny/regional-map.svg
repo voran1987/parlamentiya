@@ -1,0 +1,77 @@
+<svg xmlns="http://www.w3.org/2000/svg" width="1040" height="700" viewBox="0 0 1040 700" role="img" aria-label="Политическая карта региона: шесть государств, Гелиону принадлежит плато Рейн, восточная часть плато оспаривается Вестарией">
+<defs>
+ <linearGradient id="sea" x1="0" x2="1" y1="0" y2="1"><stop stop-color="#96c7c9"/><stop offset="1" stop-color="#3d7c91"/></linearGradient>
+ <radialGradient id="glow"><stop stop-color="#fff8d8" stop-opacity=".85"/><stop offset="1" stop-color="#e9ddbd" stop-opacity=".08"/></radialGradient>
+ <pattern id="grid" width="42" height="42" patternUnits="userSpaceOnUse"><path d="M42 0H0V42" stroke="#fff" stroke-opacity=".13" stroke-width=".8" fill="none"/></pattern>
+ <pattern id="hatch" width="9" height="9" patternUnits="userSpaceOnUse" patternTransform="rotate(42)"><path d="M0 0V9" stroke="#96603b" stroke-width="2.2" stroke-opacity=".62"/></pattern>
+ <pattern id="contour" width="60" height="35" patternUnits="userSpaceOnUse"><path d="M-10 15C12 -3 25 41 68 13M-10 32C24 10 39 48 68 29" fill="none" stroke="#716b58" stroke-opacity=".15" stroke-width="1"/></pattern>
+ <filter id="soft"><feGaussianBlur stdDeviation="9"/></filter>
+ <filter id="paper"><feTurbulence type="fractalNoise" baseFrequency=".7" numOctaves="2" seed="12" result="noise"/><feColorMatrix in="noise" type="saturate" values="0"/><feComponentTransfer><feFuncA type="linear" slope=".055"/></feComponentTransfer></filter>
+ <filter id="shadow" x="-10%" y="-10%" width="120%" height="130%"><feDropShadow dx="0" dy="2" stdDeviation="2" flood-color="#203a3b" flood-opacity=".28"/></filter>
+ <g id="tree" fill="#466754" opacity=".58"><path d="M0 -12L-7 0H-3L-9 5H8L3 0H7Z"/><rect x="-1" y="5" width="2" height="5"/></g>
+ <g id="mount" fill="none" stroke-linejoin="round"><path d="M-23 13L-3 -18L14 3L22 -8L35 13Z" fill="#ddd1b8" stroke="#907c68" stroke-width="1.7"/><path d="M-3 -18L-12 0L-3 -4L4 5L14 3Z" fill="#fffdf3" stroke="none"/><path d="M14 3L19 -1L22 -8L30 8" stroke="#9e8a70"/></g>
+ <path id="a" d="M155 100L430 80L460 260L435 345L295 370L145 400L115 240Z"/>
+ <path id="b" d="M430 80L715 84L760 210L685 330L545 355L435 345L460 260Z"/>
+ <path id="v" d="M715 84L980 80L1010 350L860 390L760 410L685 330L760 210Z"/>
+ <path id="g" d="M295 370L435 345L545 355L685 330L760 410L650 520L590 505L350 470Z"/>
+ <path id="d" d="M145 400L295 370L350 470L590 505L650 520L745 660L400 660L265 625L210 580L138 525L115 485L125 400Z"/>
+ <path id="e" d="M760 410L860 390L1010 350L1010 635L745 660L650 520Z"/>
+ <clipPath id="land"><use href="#a"/><use href="#b"/><use href="#v"/><use href="#g"/><use href="#d"/><use href="#e"/></clipPath>
+</defs>
+<rect width="1040" height="700" fill="url(#sea)"/>
+<path d="M0 0H1040V700H0Z" fill="url(#grid)"/>
+<g fill="none" stroke="#eaf7ed" stroke-opacity=".39" stroke-width="1.2"><path d="M17 72C77 85 61 133 102 161S95 231 63 259S86 328 46 350S65 417 30 462S75 538 39 615"/><path d="M39 59C99 79 82 136 115 165S110 235 85 263S109 342 62 362S87 420 55 470S95 544 60 642"/><path d="M-7 80C53 97 38 134 76 163S71 220 36 246S59 323 21 346S40 423 6 458S57 554 6 605"/></g>
+<text x="50" y="370" font-family="Georgia,serif" font-size="26" fill="#eaf6ef" opacity=".92" font-style="italic" transform="rotate(-90 50 370)">Море Лиры</text>
+<g stroke="#3b504b" stroke-width="2.3" stroke-linejoin="round" filter="url(#shadow)">
+ <use href="#a" fill="#d6b7c9"/><use href="#b" fill="#c6dabb"/><use href="#v" fill="#eed39e"/><use href="#g" fill="#c5dcd5"/><use href="#d" fill="#ebc4ae"/><use href="#e" fill="#d5c6e4"/>
+</g>
+<g clip-path="url(#land)">
+ <rect x="110" y="72" width="920" height="603" fill="url(#contour)" opacity=".74"/>
+ <rect x="110" y="72" width="920" height="603" fill="url(#glow)" opacity=".55"/>
+ <g opacity=".8"><use href="#mount" transform="translate(210 158) scale(1.05)"/><use href="#mount" transform="translate(259 160) scale(.8)"/><use href="#mount" transform="translate(785 140) scale(1.25)"/><use href="#mount" transform="translate(840 134) scale(.92)"/><use href="#mount" transform="translate(945 180) scale(.78)"/><use href="#mount" transform="translate(515 510) scale(.75)"/><use href="#mount" transform="translate(585 557) scale(.72)"/><use href="#mount" transform="translate(888 598) scale(.92)"/><use href="#mount" transform="translate(342 600) scale(.86)"/></g>
+ <g><use href="#tree" x="170" y="189"/><use href="#tree" x="187" y="171"/><use href="#tree" x="206" y="180"/><use href="#tree" x="314" y="160"/><use href="#tree" x="332" y="145"/><use href="#tree" x="562" y="132"/><use href="#tree" x="581" y="121"/><use href="#tree" x="601" y="134"/><use href="#tree" x="637" y="152"/><use href="#tree" x="685" y="243"/><use href="#tree" x="703" y="253"/><use href="#tree" x="913" y="309"/><use href="#tree" x="930" y="324"/><use href="#tree" x="952" y="301"/><use href="#tree" x="213" y="470"/><use href="#tree" x="231" y="449"/><use href="#tree" x="252" y="468"/><use href="#tree" x="397" y="542"/><use href="#tree" x="415" y="555"/><use href="#tree" x="440" y="544"/><use href="#tree" x="484" y="615"/><use href="#tree" x="506" y="618"/><use href="#tree" x="942" y="489"/><use href="#tree" x="960" y="505"/></g>
+ <path d="M513 80C494 142 530 180 504 224S565 269 558 315S530 374 581 425S565 493 602 538S623 609 642 657" fill="none" stroke="#6aa8af" stroke-width="4" opacity=".78"/>
+ <path d="M942 85C930 142 897 180 918 229S882 290 903 342S859 429 889 486S886 592 870 649" fill="none" stroke="#73b3bd" stroke-width="3.3" opacity=".75"/>
+ <path d="M160 525C247 520 254 479 327 489S425 517 486 484S583 473 676 489S788 500 960 542" fill="none" stroke="#fcf5dd" stroke-width="5.2" opacity=".89"/>
+ <path d="M160 525C247 520 254 479 327 489S425 517 486 484S583 473 676 489S788 500 960 542" fill="none" stroke="#8e7767" stroke-width="2" stroke-dasharray="9 6" opacity=".86"/>
+ <path d="M243 285C360 298 403 325 468 401S539 458 667 454S786 409 902 345" stroke="#fef9eb" stroke-width="5" fill="none"/>
+ <path d="M243 285C360 298 403 325 468 401S539 458 667 454S786 409 902 345" stroke="#82745f" stroke-width="1.5" stroke-dasharray="7 7" fill="none"/>
+</g>
+<!-- The plateau is sovereign territory of Gélion, the east sector is disputed -->
+<path d="M546 370L668 348L740 408L700 465L641 479L553 450L523 407Z" fill="#e8ddbd" fill-opacity=".72" stroke="#7d7359" stroke-width="1.6" stroke-dasharray="6 4"/>
+<path d="M653 356L670 350L740 408L700 465L672 474L651 443L685 414Z" fill="url(#hatch)" stroke="#925739" stroke-width="2" stroke-dasharray="5 4"/>
+<path d="M535 421C557 396 576 410 593 395S627 380 655 387" fill="none" stroke="#b19a75" stroke-width="2"/>
+<path d="M545 437C565 412 582 426 608 411S638 398 656 404" fill="none" stroke="#b19a75" stroke-width="2"/>
+<g font-family="Georgia, 'Times New Roman',serif" font-weight="700" fill="#203634" stroke="#fff8e9" stroke-width="3.3" paint-order="stroke fill" filter="url(#shadow)">
+ <text x="255" y="260" text-anchor="middle" font-size="34" letter-spacing="1">Ардания</text>
+ <text x="560" y="208" text-anchor="middle" font-size="34" letter-spacing="1">Белория</text>
+ <text x="860" y="255" text-anchor="middle" font-size="35" letter-spacing="1">Вестария</text>
+ <text x="429" y="441" text-anchor="middle" font-size="35" letter-spacing=".8">Гелион</text>
+ <text x="441" y="602" text-anchor="middle" font-size="35" letter-spacing=".8">Дарвения</text>
+ <text x="870" y="539" text-anchor="middle" font-size="37" letter-spacing=".8">Евория</text>
+</g>
+<g font-family="Georgia,serif" fill="#6c5138" font-size="17" font-weight="700" stroke="#f7eed4" stroke-width="3" paint-order="stroke fill">
+ <text x="602" y="399" text-anchor="middle">ПЛАТО РЕЙН</text>
+ <text x="610" y="424" font-size="12" text-anchor="middle">территория Гелиона</text>
+ <text x="697" y="447" font-size="12" text-anchor="middle">спорный</text>
+ <text x="697" y="460" font-size="12" text-anchor="middle">участок</text>
+</g>
+<g font-family="'Segoe UI',Arial,sans-serif" fill="#20352f" font-size="14" font-weight="600" stroke="#f9f4e3" stroke-width="3" paint-order="stroke fill">
+ <g><circle cx="221" cy="301" r="5" fill="#283f42" stroke="#fff" stroke-width="2"/><text x="231" y="308">Ардаль</text></g>
+ <g><circle cx="563" cy="250" r="5" fill="#283f42" stroke="#fff" stroke-width="2"/><text x="573" y="255">Белер</text></g>
+ <g><circle cx="851" cy="297" r="5" fill="#283f42" stroke="#fff" stroke-width="2"/><text x="862" y="304">Веста</text></g>
+ <g><circle cx="398" cy="466" r="5" fill="#283f42" stroke="#fff" stroke-width="2"/><text x="363" y="485">Гелис</text></g>
+ <g><circle cx="477" cy="633" r="5" fill="#283f42" stroke="#fff" stroke-width="2"/><text x="486" y="640">Дара</text></g>
+ <g><circle cx="869" cy="571" r="5" fill="#283f42" stroke="#fff" stroke-width="2"/><text x="879" y="577">Евора</text></g>
+ <text x="226" y="559" font-style="italic" font-weight="400" fill="#335f70">Гелионский пролив</text>
+ <text x="255" y="116" fill="#705443" font-style="italic" font-size="12">северный промышленный пояс</text>
+ <text x="694" y="604" fill="#705443" font-style="italic" font-size="12">южный транзитный узел</text>
+</g>
+<g fill="#203a3a" stroke="#fff9ee" stroke-width="2"><rect x="560" y="451" width="10" height="10" transform="rotate(45 565 456)"/><rect x="315" y="490" width="10" height="10" transform="rotate(45 320 495)"/><rect x="778" y="570" width="10" height="10" transform="rotate(45 783 575)"/></g>
+<g transform="translate(64 45)" fill="#28474a" stroke="#edf1e9" stroke-width="1.1"><path d="M0 -25L8 -5L0 0L-8 -5Z"/><path d="M0 25L8 5L0 0L-8 5Z"/><path d="M-25 0L-5 -8L0 0L-5 8Z"/><path d="M25 0L5 -8L0 0L5 8Z"/><circle r="4" fill="#f3e7d0"/><text x="0" y="-35" stroke="none" fill="#eaf6ed" font-family="Georgia" font-size="15" text-anchor="middle">С</text></g>
+<path d="M42 666h176" fill="none" stroke="#fff7df" stroke-width="4"/><path d="M42 658v16m44-16v16m44-16v16m88-16v16" stroke="#fff7df" stroke-width="3"/>
+<g font-family="Georgia,serif" fill="#fff7df" font-size="14"><text x="42" y="650">0</text><text x="123" y="650">100</text><text x="203" y="650">250 км</text></g>
+<rect width="1040" height="700" filter="url(#paper)" opacity=".34" pointer-events="none"/>
+<rect x="5" y="5" width="1030" height="690" fill="none" stroke="#e8dac0" stroke-width="7" pointer-events="none"/>
+<rect x="12" y="12" width="1016" height="676" fill="none" stroke="#263c3a" stroke-width="1.5" pointer-events="none"/>
+</svg>
