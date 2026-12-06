@@ -1,64 +1,159 @@
 <!doctype html>
 <html lang="ru">
-<head>
-  <meta charset="utf-8">
-  <meta name="viewport" content="width=device-width, initial-scale=1">
-  <meta name="theme-color" content="#f5f4ee">
-  <meta name="referrer" content="no-referrer">
-  <title>На грани войны</title>
-  <link rel="stylesheet" href="style.css">
-  <script defer src="qrcode.min.js"></script>
-  <script type="module" src="app.js"></script>
-</head>
-<body>
-  <header class="masthead">
-    <div><a class="brand" href="./">На грани войны</a><p>Семинар по политической конфликтологии</p></div>
-    <div class="mast-actions"><span id="connection" role="status"></span><button id="qrButton" hidden>Подключение</button></div>
-  </header>
-  <main>
-    <div id="status" role="status" hidden></div>
-    <section id="landing" class="landing panel">
-      <div class="eyebrow">Учебная симуляция · 90 минут</div>
-      <h1>На грани<br>войны</h1>
-      <p>Шесть государств принимают оборонные решения, договариваются о контроле над вооружениями и реагируют на общий кризис.</p>
-      <div class="inline"><button id="create" class="primary">Создать игровую комнату</button><a id="resume" class="tag" hidden>Открыть последнюю комнату</a></div>
-    </section>
-    <section id="lobby" class="panel" hidden></section>
-    <div id="dashboard" hidden>
-      <nav id="timeline" class="timeline" aria-label="Раунды игры"></nav>
-      <section id="overview" class="overview" aria-label="Ситуация в регионе"></section>
-      <div class="workspace">
-        <section class="panel atlas">
-          <div class="panel-head"><div class="eyebrow">Региональная обстановка</div><h2>Карта региона</h2></div>
-          <div class="map-body">
-            <canvas id="map" width="1040" height="700" role="img" aria-label="Карта шести вымышленных государств. Подробности под картой."></canvas>
-            <div class="map-legend"><span>● Столица</span><span>◆ Стратегический объект</span><span>┄ Транзит</span><span>◯ Зона кризиса</span></div>
-          </div>
-          <div id="mapNote" class="map-note"></div>
-        </section>
-        <section class="panel brief">
-          <div id="briefing"></div>
-          <div id="decision"></div>
-          <div id="controls"></div>
-        </section>
+  <head>
+    <meta charset="utf-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1" />
+    <meta name="theme-color" content="#f5f4ee" />
+    <meta name="referrer" content="no-referrer" />
+    <title>На грани войны</title>
+    <link rel="stylesheet" href="style.css" />
+    <script defer src="qrcode.min.js"></script>
+    <script type="module" src="app.js"></script>
+  </head>
+  <body>
+    <header class="masthead">
+      <div>
+        <a class="brand" href="./">На грани войны</a>
+        <p>Семинар по политической конфликтологии</p>
       </div>
-      <section class="panel"><div class="panel-head"><h2>Показатели государств</h2></div><div id="countries"></div></section>
-      <div class="lower">
-        <section class="panel" id="negotiations"><div class="panel-head"><h2>Переговоры <span id="unread"></span></h2></div><div id="messages"></div><div id="compose"></div></section>
-        <section class="panel" id="pacts"><div class="panel-head"><h2>Соглашения</h2></div><div id="agreements"></div><div id="proposal"></div></section>
+      <div class="mast-actions">
+        <span id="connection" role="status"></span
+        ><button id="qrButton" hidden>Подключение</button>
       </div>
-      <section class="panel"><div class="panel-head"><h2>Результаты раундов</h2></div><div id="history"></div></section>
-      <section class="panel"><div class="panel-head"><h2>Доверие между государствами</h2></div><div id="trust"></div></section>
-      <section id="teacher" class="panel" hidden><div class="panel-head"><h2>Кабинет ведущего</h2></div><div id="dossiers"></div><div id="adjust"></div></section>
-      <details class="panel rules"><summary>Правила расчёта</summary>
-        <p>Каждое решение меняет безопасность, экономику, потенциал и общую напряжённость. Значения видны на карточках действий. Шкалы ограничены диапазоном 0–100.</p>
-        <p>Если оба соседа усиливают вооружения или готовность, они теряют 6 единиц взаимного доверия и добавляют 2 к напряжённости. При усилении с одной стороны доверие падает на 3. При взаимной деэскалации оно растёт на 4. Усиление ключевого соседа снижает безопасность на 4, либо на 2 при собственном усилении. Одновременное усиление у плато Рейн добавляет 4 к напряжённости и отнимает 3 единицы экономики у Вестарии, Гелиона и Евории. Проверка местной сводки даёт Белории и Гелиону ещё 2 безопасности во втором раунде. Если внешнее вмешательство в сеть подтвердится, Белория может потерять 3 экономики. Подтверждённый разведывательный пролёт может стоить Гелиону 3 безопасности. Проверка или обмен сведениями убирают эти штрафы. Гелиону также помогает усиление обороны.</p>
-        <p>Кризисы добавляют 5 единиц напряжённости во втором раунде и 9 в четвёртом. Повышенная готовность Ардании добавляет ещё 7. Если Ардания и не менее двух других стран выбирают деэскалацию, напряжённость уменьшается на 7. Риск равен напряжённости плюс 8 в ядерном кризисе и 3 за каждое раскрытое решение повысить готовность в последнем раунде.</p>
-        <p>Выполненный договор даёт его участникам 2 безопасности и 5 доверия, снижая напряжённость на 2. Оборонный союз повышает напряжённость на 1. Нарушение повышает напряжённость на 3, снижает доверие на 7, отнимает 4 балла у нарушителей и 2 безопасности у участников, которые выполнили условия.</p>
-        <p>Итог складывается из округлённых долей безопасности (30%), экономики (30%), среднего доверия (20%) и стабильности региона, то есть 100 минус риск (20%). Открытая цель добавляет 6 баллов, конфиденциальная — 8. Учитываются штрафы по договорам и корректировки ведущего.</p>
-      </details>
-    </div>
-  </main>
-  <dialog id="modal"><div class="dialog-head"><h2 id="modalTitle"></h2><form method="dialog"><button aria-label="Закрыть окно">Закрыть</button></form></div><div id="modalBody"></div></dialog>
-</body>
+    </header>
+    <main>
+      <div id="status" role="status" hidden></div>
+      <section id="landing" class="landing panel">
+        <div class="eyebrow">Учебная симуляция · 90 минут</div>
+        <h1>На грани<br />войны</h1>
+        <p>
+          Шесть государств принимают оборонные решения, договариваются о
+          контроле над вооружениями и реагируют на общий кризис.
+        </p>
+        <div class="inline">
+          <button id="create" class="primary">Создать игровую комнату</button
+          ><a id="resume" class="tag" hidden>Открыть последнюю комнату</a>
+        </div>
+      </section>
+      <section id="lobby" class="panel" hidden></section>
+      <div id="dashboard" hidden>
+        <nav id="timeline" class="timeline" aria-label="Раунды игры"></nav>
+        <section
+          id="overview"
+          class="overview"
+          aria-label="Ситуация в регионе"
+        ></section>
+        <div class="workspace">
+          <section class="panel atlas">
+            <div class="panel-head">
+              <div class="eyebrow">Региональная обстановка</div>
+              <h2>Карта региона</h2>
+            </div>
+            <div class="map-body">
+              <canvas
+                id="map"
+                width="1040"
+                height="700"
+                role="img"
+                aria-label="Карта шести вымышленных государств. Подробности под картой."
+              ></canvas>
+              <div class="map-legend">
+                <span>● Столица</span><span>◆ Стратегический объект</span
+                ><span>┄ Транзит</span><span>◯ Зона кризиса</span>
+              </div>
+            </div>
+            <div id="mapNote" class="map-note"></div>
+          </section>
+          <section class="panel brief">
+            <div id="briefing"></div>
+            <div id="decision"></div>
+            <div id="controls"></div>
+          </section>
+        </div>
+        <section class="panel">
+          <div class="panel-head"><h2>Показатели государств</h2></div>
+          <div id="countries"></div>
+        </section>
+        <div class="lower">
+          <section class="panel" id="negotiations">
+            <div class="panel-head">
+              <h2>Переговоры <span id="unread"></span></h2>
+            </div>
+            <div id="messages"></div>
+            <div id="compose"></div>
+          </section>
+          <section class="panel" id="pacts">
+            <div class="panel-head"><h2>Соглашения</h2></div>
+            <div id="agreements"></div>
+            <div id="proposal"></div>
+          </section>
+        </div>
+        <section class="panel">
+          <div class="panel-head"><h2>Результаты раундов</h2></div>
+          <div id="history"></div>
+        </section>
+        <section class="panel">
+          <div class="panel-head"><h2>Доверие между государствами</h2></div>
+          <div id="trust"></div>
+        </section>
+        <section id="teacher" class="panel" hidden>
+          <div class="panel-head"><h2>Кабинет ведущего</h2></div>
+          <div id="dossiers"></div>
+          <div id="adjust"></div>
+        </section>
+        <details class="panel rules">
+          <summary>Правила расчёта</summary>
+          <p>
+            Каждое решение меняет безопасность, экономику, потенциал и общую
+            напряжённость. Значения видны на карточках действий. Шкалы
+            ограничены диапазоном 0–100.
+          </p>
+          <p>
+            Если оба соседа усиливают вооружения или готовность, они теряют 6
+            единиц взаимного доверия и добавляют 2 к напряжённости. При усилении
+            с одной стороны доверие падает на 3. При взаимной деэскалации оно
+            растёт на 4. Усиление ключевого соседа снижает безопасность на 4,
+            либо на 2 при собственном усилении. Одновременное усиление у плато
+            Рейн добавляет 4 к напряжённости и отнимает 3 единицы экономики у
+            Вестарии, Гелиона и Евории. Проверка местной сводки даёт Белории и
+            Гелиону ещё 2 безопасности во втором раунде. Если внешнее
+            вмешательство в сеть подтвердится, Белория может потерять 3
+            экономики. Подтверждённый разведывательный пролёт может стоить
+            Гелиону 3 безопасности. Проверка или обмен сведениями убирают эти
+            штрафы. Гелиону также помогает усиление обороны.
+          </p>
+          <p>
+            Кризисы добавляют 5 единиц напряжённости во втором раунде и 9 в
+            четвёртом. Повышенная готовность Ардании добавляет ещё 7. Если
+            Ардания и не менее двух других стран выбирают деэскалацию,
+            напряжённость уменьшается на 7. Риск равен напряжённости плюс 8 в
+            ядерном кризисе и 3 за каждое раскрытое решение повысить готовность
+            в последнем раунде.
+          </p>
+          <p>
+            Выполненный договор даёт его участникам 2 безопасности и 5 доверия,
+            снижая напряжённость на 2. Оборонный союз повышает напряжённость на
+            1. Нарушение повышает напряжённость на 3, снижает доверие на 7,
+            отнимает 4 балла у нарушителей и 2 безопасности у участников,
+            которые выполнили условия.
+          </p>
+          <p>
+            Итог складывается из округлённых долей безопасности (30%), экономики
+            (30%), среднего доверия (20%) и стабильности региона, то есть 100
+            минус риск (20%). Открытая цель добавляет 6 баллов, конфиденциальная
+            — 8. Учитываются штрафы по договорам и корректировки ведущего.
+          </p>
+        </details>
+      </div>
+    </main>
+    <dialog id="modal">
+      <div class="dialog-head">
+        <h2 id="modalTitle"></h2>
+        <form method="dialog">
+          <button aria-label="Закрыть окно">Закрыть</button>
+        </form>
+      </div>
+      <div id="modalBody"></div>
+    </dialog>
+  </body>
 </html>
