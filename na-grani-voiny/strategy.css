@@ -228,3 +228,59 @@ h2 {
 .regional-history summary { cursor:pointer; font-weight:700; color:#244638; }
 .regional-history p { line-height:1.55; margin: .4rem 0 .1rem; font-size:.91rem; }
 .pact-clause { margin:.48rem 0; padding:.45rem .6rem; background:#e9efe9; border-left:3px solid #38755c; line-height:1.48; font-size:.89rem; }
+
+
+/* Читаемые, раскрываемые правила расчёта */
+.rules { padding: 0; overflow: hidden; }
+.rules > .rules-title {
+  padding: .88rem 1.15rem;
+  font-size: 1.05rem;
+  font-weight: 750;
+  color: #233d35;
+  background: #f3efe3;
+  cursor: pointer;
+}
+.rules[open] > .rules-title { border-bottom: 1px solid var(--line); }
+.rules .rules-content { padding: 1rem 1.1rem 1.1rem; }
+.rules .rules-lead { margin: 0 0 .85rem; max-width: 90ch; font-size: .92rem; line-height: 1.55; }
+.rules-stats, .rules-pairs, .rules-score-grid { display: grid; gap: .55rem; }
+.rules-stats { grid-template-columns: repeat(3,minmax(0,1fr)); margin-bottom: .95rem; }
+.rules-stats > div { background:#e9eee7; padding: .67rem .75rem; border-radius: 5px; min-width: 0; }
+.rules-stats strong { display:block; font-size: 1.16rem; font-variant-numeric: tabular-nums; color:#1e5747; }
+.rules-stats span { display:block; font-size:.79rem; line-height:1.35; color:var(--muted); margin-top:.12rem; }
+.rules-group { margin: .5rem 0; border: 1px solid #d5dacd; border-radius: 6px; background:#fffdf7; overflow:hidden; }
+.rules-group > summary { display:flex; align-items:center; gap:.68rem; padding:.75rem .85rem; background:#f7f5ec; color:#263b35; font-size:.94rem; line-height:1.35; }
+.rules-group > summary::before { content:""; display:none; }
+.rules-group > summary span { color:#6d856f; font-size:.77rem; font-weight:800; letter-spacing:.045em; flex:0 0 1.5rem; }
+.rules-group[open] > summary { border-bottom: 1px solid #d5dacd; background:#edf2e8; }
+.rules-group-body { padding:.85rem .95rem; }
+.rules-group-body p { font-size:.88rem; line-height:1.53; margin:0 0 .7rem; }
+.rules-group-body p:last-child { margin-bottom: 0; }
+.rules-pairs { grid-template-columns:repeat(3,minmax(0,1fr)); margin: .75rem 0; }
+.rules-pairs > div { display:flex; flex-direction:column; gap:.17rem; min-width:0; border:1px solid #e4e0d5; border-radius:4px; background:#faf9f2; padding:.58rem .7rem; }
+.rules-pairs span { font-size:.8rem; line-height:1.35; min-height:2em; }
+.rules-pairs strong { font-size:1.35rem; line-height:1.2; color:#275a4d; font-variant-numeric:tabular-nums; }
+.rules-pairs small { font-size:.75rem; line-height:1.36; color:var(--muted); }
+.rules-group-body .rules-note { padding:.48rem .65rem; font-size:.79rem; color:#54635d; background:#f0f3ea; border-left:2px solid #8faa99; }
+.rules-formula { padding:.7rem .8rem; background:#e8eee8; border-left:3px solid #477f64; margin:.65rem 0; }
+.rules-formula span { display:block; font-size:.75rem; color:var(--muted); margin-bottom:.2rem; }
+.rules-formula strong { display:block; font-size:.91rem; line-height:1.46; }
+.rules-outcomes { display:flex; flex-wrap:wrap; gap:.4rem; margin:.6rem 0; }
+.rules-outcomes span { border:1px solid #d6dacd; padding:.42rem .65rem; border-radius:4px; background:#fffdfa; font-size:.78rem; }
+.rules-outcomes b { display:block; font-size:.95rem; color:#1e5747; }
+.rules-score-grid { grid-template-columns: repeat(4,minmax(0,1fr)); margin:.7rem 0; }
+.rules-score-grid > div { padding:.7rem; border:1px solid #d9e2d7; background:#edf2e9; border-radius:4px; min-width:0; }
+.rules-score-grid b { display:block; color:#205947; font-size:1.4rem; line-height:1.25; }
+.rules-score-grid span { display:block; font-size:.78rem; line-height:1.35; }
+.rules-version { font-size:.75rem; color:var(--muted); padding:.65rem .15rem 0; }
+@media (max-width: 760px) {
+  .rules .rules-content { padding:.75rem; }
+  .rules-stats, .rules-pairs { grid-template-columns:repeat(2,minmax(0,1fr)); }
+  .rules-score-grid { grid-template-columns:repeat(2,minmax(0,1fr)); }
+  .rules-group-body { padding:.7rem; }
+  .rules-group > summary { padding:.72rem .6rem; }
+}
+@media (max-width: 420px) {
+  .rules-stats, .rules-pairs { grid-template-columns:minmax(0,1fr); }
+  .rules-group-body p { font-size:.84rem; }
+}
