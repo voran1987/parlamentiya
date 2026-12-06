@@ -381,6 +381,7 @@ function render(s) {
           : 'Прочитайте профиль страны и обсудите цели внутри команды.'),
     ) +
     '</p>' +
+    (s.version>=3 && s.round<=1 ? '<details class="regional-history" open><summary>Предыстория конфликта</summary><p>'+esc(s.setting)+'</p></details>' : '') +
     (own
       ? '<div class="roles"><h3>' +
         esc(own.name) +
@@ -683,6 +684,7 @@ function pactDetails(id) {
       a.round +
       '</p>' +
       signatures(current, a) +
+      (a.clause?'<p><strong>Согласованное обязательство.</strong> '+esc(a.clause)+'</p>':'') +
       '<p class="compact">Для исполнения каждый участник в четвёртом раунде должен выбрать одно из действий: ' +
       esc(terms) +
       '.</p>' +
@@ -753,7 +755,9 @@ function proposalForm(s) {
           : '<label><input name="members" type="checkbox" value="' + i + '"> ' + esc(c.name) + '</label>',
       )
       .join('') +
-    '</div><div><button type="submit">Предложить соглашение</button></div><p class="form-result" role="status"></p></form>'
+    '</div>' +
+    (s.version>=3 ? '<label>Конкретное обязательство сторон <textarea name="clause" minlength="30" maxlength="240" rows="3" required placeholder="Например: участники заранее уведомляют друг друга о крупных учениях и допускают наблюдателей"></textarea></label><p class="muted">Условие видно всем участникам договора. Автоматическая проверка исполнения зависит от выбранного типа соглашения и итоговых действий в четвёртом раунде.</p>' : '') +
+    '<div><button type="submit">Предложить соглашение</button></div><p class="form-result" role="status"></p></form>'
   );
 }
 function bindDecision() {
@@ -811,7 +815,7 @@ function bindForms() {
         d = new FormData(f);
       mutate(
         'propose',
-        { term: d.get('term'), members: d.getAll('members').map(Number) },
+        { term: d.get('term'), members: d.getAll('members').map(Number), clause: d.get('clause') ?? '' },
         'Проект доставлен всем участникам.',
         f,
       );
@@ -898,6 +902,7 @@ function renderAgreements(s) {
               '">' +
               pactState[a.status] +
               '</span></div>' +
+              (a.clause?'<p class="pact-clause"><strong>Условия:</strong> '+esc(a.clause)+'</p>':'') +
               signatures(s, a) +
               '<p class="muted">Подтверждения ' +
               a.accepted.length +
