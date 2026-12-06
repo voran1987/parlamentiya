@@ -125,7 +125,10 @@ function updateStatus(value) {
   $('connection').textContent = 'На связи';
   $('qrButton').hidden = value.role !== 'host' && !value.teamInvite;
   if (refresh) render(value);
-  else if (value.role === 'host') $('countries').innerHTML = tableCountries(value);
+  else if (value.role === 'host') {
+    $('countries').innerHTML = tableCountries(value);
+    adaptTables($('countries'));
+  }
   clock();
 }
 async function mutate(action, extra = {}, success = '', origin = null) {
@@ -286,6 +289,25 @@ function options(s, skip = -1) {
     .map((c, i) => (i === skip ? '' : '<option value="' + i + '">' + esc(c.name) + '</option>'))
     .join('');
 }
+
+// Мобильная версия: каждая строка таблицы превращается в компактную карточку.
+// Подписи берутся из заголовков самой таблицы и сохраняются при обновлении комнаты.
+function adaptTables(root = document) {
+  for (const table of root.querySelectorAll('.scroll > table')) {
+    const titles = [...table.querySelectorAll('thead th')].map((cell) => cell.textContent.trim());
+    if (!titles.length) continue;
+    table.classList.add('responsive-table');
+    for (const tr of table.querySelectorAll('tbody tr')) {
+      for (const [i, cell] of [...tr.children].entries()) {
+        cell.dataset.label = titles[i] ?? '';
+        if (table.closest('#trust') && cell.textContent.trim() === '—') {
+          cell.classList.add('self-trust');
+        }
+      }
+    }
+  }
+}
+
 function tableCountries(s) {
   const last = s.results.at(-1);
   return (
@@ -486,6 +508,7 @@ function render(s) {
       };
     }
   }
+  adaptTables($('dashboard'));
 }
 const openDossiers = new Set();
 $('dossiers').addEventListener(
@@ -1034,6 +1057,7 @@ function results(s) {
 function dialog(title, html) {
   $('modalTitle').textContent = title;
   $('modalBody').innerHTML = html;
+  adaptTables($('modalBody'));
   if (!$('modal').open) $('modal').showModal();
 }
 function scoreDetails(i) {
