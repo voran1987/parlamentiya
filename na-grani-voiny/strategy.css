@@ -223,3 +223,8 @@ h2 {
 }
 
 .atlas-dispute{margin:.5rem 0 0;padding:.48rem .7rem;border-left:3px solid #af8149;color:#5a4733;background:#f6eedc;font-size:.81rem;line-height:1.45}
+
+.regional-history { margin: .55rem 0 1rem; padding: .6rem .8rem; background: #e8eee8; border: 1px solid #b5c6b7; border-radius: 6px; }
+.regional-history summary { cursor:pointer; font-weight:700; color:#244638; }
+.regional-history p { line-height:1.55; margin: .4rem 0 .1rem; font-size:.91rem; }
+.pact-clause { margin:.48rem 0; padding:.45rem .6rem; background:#e9efe9; border-left:3px solid #38755c; line-height:1.48; font-size:.89rem; }
