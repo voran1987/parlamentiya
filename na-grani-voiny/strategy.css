@@ -61,7 +61,8 @@ h2 {
 }
 .game-board {
   position: relative;
-  background: #dce6e6;
+  aspect-ratio: 1040 / 700;
+  background: #dce6e6 url('./regional-map.svg?v=atlas2') center / 100% 100% no-repeat;
   outline: 1px solid #a7987a;
   overflow: hidden;
 }
