@@ -1,4 +1,4 @@
-import { mapDraw } from './map.js';
+import { mapDraw } from './map.js?v=strategy-1';
 
 const endpoint = 'https://logzbhhftwvqsrqvmnik.supabase.co/functions/v1/na-grani-voiny';
 const $ = (id) => document.getElementById(id);
@@ -439,9 +439,7 @@ function render(s) {
     bindForms();
   }
   $('countries').innerHTML = tableCountries(s);
-  $('mapNote').innerHTML =
-    '<p><strong>Плато Рейн.</strong> Совместное усиление Вестарии и Гелиона нарушает транзит через пролив и бьёт по экономике обеих стран и Евории.</p><details><summary>Объекты и изменения</summary><p>База Ардаля связана с ядерным кризисом. Пролив связывает промышленный пояс, рудный узел Дарвении и релейную станцию Евории. Стрелки показывают усиление у границ по последнему раскрытому раунду. Красные точки отмечают падение доверия, зелёные — действующие и выполненные договоры.</p></details>';
-  mapDraw($('map'), s);
+  renderBoard(s);
   renderMessages(s);
   renderAgreements(s);
   $('history').innerHTML = results(s);
@@ -543,30 +541,187 @@ function teacherControls(s) {
     pending
   );
 }
+let archivedRound = null;
+let boardMarkers = [];
+
+const activePact = (a) => ['active', 'fulfilled'].includes(a.status);
+const boardMarkup = new Map();
+const replaceMarkup = (id, html) => {
+  const target = $(id);
+  if (!target || boardMarkup.get(id) === html) return;
+  boardMarkup.set(id, html);
+  target.innerHTML = html;
+};
+
+function renderBoard(s) {
+  const archived = s.results.find((r) => r.round === archivedRound);
+  const last = archived ?? s.results.at(-1);
+  const agreements = archived
+    ? s.agreements.filter(
+        (a) =>
+          a.round <= archived.round && (activePact(a) || (a.status === 'breached' && archived.round < 4)),
+      )
+    : s.agreements.filter(activePact);
+  const rounds = [[0, 'Сейчас'], ...s.results.map((r) => [r.round, 'Раунд ' + r.round])];
+  replaceMarkup(
+    'mapRounds',
+    rounds
+      .map(
+        ([round, label]) =>
+          '<button data-map-round="' +
+          round +
+          '" aria-pressed="' +
+          (round === (archived?.round ?? 0)) +
+          '">' +
+          label +
+          '</button>',
+      )
+      .join(''),
+  );
+
+  boardMarkers = mapDraw($('map'), s, last, agreements, archived?.round ?? s.round);
+  replaceMarkup(
+    'mapMarkers',
+    boardMarkers
+      .map((marker) => {
+        const name = marker.teams.map((id) => s.countries[id].name).join(' — ');
+        const [x, y] = marker.point;
+        return (
+          '<button class="map-token" data-map-border="' +
+          marker.key +
+          '" style="--token-x:' +
+          x / 7.9 +
+          '%;--token-y:' +
+          y / 5.3 +
+          '%" aria-label="' +
+          esc(name + (marker.disruption ? ' · Сбои транзита' : ' · Изменение на границе')) +
+          '">' +
+          (marker.disruption ? '!' : marker.movers.length ? '▲' : '−') +
+          '</button>'
+        );
+      })
+      .join(''),
+  );
+
+  const summary = last
+    ? 'Напряжённость ' + last.tensionBefore + ' → ' + last.tension + ' · риск ' + last.risk + ' из 100'
+    : 'Изменения появятся после раскрытия решений.';
+  replaceMarkup(
+    'mapNote',
+    '<div class="board-caption"><strong>' +
+      (last ? 'Раскрытие · раунд ' + last.round : 'Игровое поле') +
+      '</strong><span>' +
+      summary +
+      '</span></div>' +
+      (boardMarkers.some((m) => m.disruption)
+        ? '<p class="transit-alert"><strong>Сбои транзита на плато Рейн.</strong> Вестария, Гелион и Евория: −3 к экономике.</p>'
+        : '') +
+      (agreements.length
+        ? '<div class="map-pacts inline">' +
+          agreements
+            .map(
+              (a) =>
+                '<button data-map-pact="' +
+                esc(a.id) +
+                '">Соглашение · ' +
+                esc(s.terms[a.term].name) +
+                '</button>',
+            )
+            .join('') +
+          '</div>'
+        : ''),
+  );
+}
+
+function borderDetails(key) {
+  const marker = boardMarkers.find((m) => m.key === key);
+  if (!marker) return;
+  const last = current.results.find((r) => r.round === archivedRound) ?? current.results.at(-1);
+  const title = marker.teams.map((id) => current.countries[id].name).join(' — ');
+  dialog(
+    title,
+    '<p><strong>Раунд ' +
+      last.round +
+      '.</strong> Доверие ' +
+      last.trustBefore[key] +
+      ' → ' +
+      last.trust[key] +
+      ' (' +
+      signed(marker.delta) +
+      ').</p>' +
+      marker.teams
+        .map((id) => '<p>' + esc(current.countries[id].name) + ' · ' + esc(last.choices[id].label) + '</p>')
+        .join('') +
+      (marker.disruption
+        ? '<p class="transit-alert">Сбой транзита дал −3 к экономике Вестарии, Гелиона и Евории.</p>'
+        : ''),
+  );
+}
+
+function pactDetails(id) {
+  const a = current.agreements.find((item) => item.id === id);
+  if (!a) return;
+  const historic = archivedRound !== null && archivedRound < 4;
+  const terms = current.terms[a.term].actions
+    .map(
+      (action) =>
+        ({
+          ready: 'повысить готовность',
+          hold: 'сохранить режим',
+          limit: 'снизить готовность',
+          disclose: 'обменяться информацией',
+          mediate: 'выступить посредником',
+          verify: 'допустить наблюдателей',
+        })[action],
+    )
+    .join(', ');
+  dialog(
+    current.terms[a.term].name,
+    '<p>' +
+      (historic ? 'Действует' : pactState[a.status]) +
+      ' · раунд ' +
+      a.round +
+      '</p>' +
+      signatures(current, a) +
+      '<p class="compact">Для исполнения каждый участник в четвёртом раунде должен выбрать одно из действий: ' +
+      esc(terms) +
+      '.</p>' +
+      (!historic && a.breachedBy?.length
+        ? '<p class="transit-alert">Нарушили: ' +
+          a.breachedBy.map((i) => esc(current.countries[i].name)).join(', ') +
+          '</p>'
+        : ''),
+  );
+}
+
 function decisionForm(s) {
   return (
     '<form id="decisionForm" class="field-stack"><h3>Решение делегации</h3>' +
+    '<div class="move-deck">' +
     Object.entries(s.config.options)
       .map(
         ([id, o]) =>
-          '<label class="option"><input type="radio" name="choice" value="' +
-          id +
-          '" required><span>' +
+          '<label class="option move-card"><input type="radio" name="choice" value="' +
+          esc(id) +
+          '" required><span class="move-content"><strong>' +
           esc(o.label) +
-          '<small>Безопасность ' +
-          signed(o.security) +
-          ' · экономика ' +
-          signed(o.economy) +
-          ' · потенциал ' +
-          signed(o.military) +
-          ' · напряжённость ' +
-          signed(o.tension) +
+          '</strong><span class="move-effects">' +
+          [
+            ['security', 'Безопасность'],
+            ['economy', 'Экономика'],
+            ['military', 'Потенциал'],
+            ['tension', 'Напряжённость'],
+          ]
+            .map(([key, title]) => '<span><small>' + title + '</small><b>' + signed(o[key]) + '</b></span>')
+            .join('') +
+          '</span>' +
           (s.round === 4 && o.category
-            ? ' · для договора: ' + esc(s.config.options[o.category]?.label ?? o.category)
+            ? '<small>Для договора: ' + esc(s.config.options[o.category]?.label ?? o.category) + '</small>'
             : '') +
-          '</small></span></label>',
+          '</span></label>',
       )
       .join('') +
+    '</div>' +
     '<label>Обоснование <textarea name="reason" maxlength="240" rows="2"></textarea></label><div><button type="submit" class="primary">Зафиксировать решение</button></div><p class="form-result" role="status"></p></form>'
   );
 }
@@ -704,6 +859,26 @@ function renderMessages(s) {
   const updated = $('messages').querySelector('.messages-scroll');
   if (updated) updated.scrollTop = top;
 }
+function signatures(s, a) {
+  return (
+    '<ul class="signatures" aria-label="Подтверждения делегаций">' +
+    a.members
+      .map((i) => {
+        const confirmed = a.accepted.includes(i);
+        return (
+          '<li class="' +
+          (confirmed ? 'signed' : '') +
+          '"><strong>' +
+          esc(s.countries[i].name) +
+          '</strong><small>' +
+          (confirmed ? 'Подтверждено' : 'Ожидает') +
+          '</small></li>'
+        );
+      })
+      .join('') +
+    '</ul>'
+  );
+}
 function renderAgreements(s) {
   const pending = s.agreements.filter(
     (a) => a.status === 'pending' && a.members.includes(s.role) && !a.accepted.includes(s.role),
@@ -716,15 +891,15 @@ function renderAgreements(s) {
       ? s.agreements
           .map(
             (a) =>
-              '<div class="record"><div class="spread"><strong>' +
+              '<div class="record pact-card"><div class="spread"><strong>' +
               esc(s.terms[a.term].name) +
               '</strong><span class="tag ' +
               (a.status === 'breached' ? 'alert' : '') +
               '">' +
               pactState[a.status] +
-              '</span></div><p>' +
-              a.members.map((i) => esc(s.countries[i].name)).join(', ') +
-              '</p><p class="muted">Подтверждения ' +
+              '</span></div>' +
+              signatures(s, a) +
+              '<p class="muted">Подтверждения ' +
               a.accepted.length +
               ' / ' +
               a.members.length +
@@ -824,7 +999,9 @@ function results(s) {
           r.tension +
           ' · риск ' +
           r.risk +
-          ' из 100</p><div class="scroll"><table><thead><tr><th>Делегация</th><th>Решение</th><th>Безопасность</th><th>Экономика</th><th>Потенциал</th></tr></thead><tbody>' +
+          ' из 100</p><button class="compact" data-map-round="' +
+          r.round +
+          '">Показать на карте</button><div class="scroll"><table><thead><tr><th>Делегация</th><th>Решение</th><th>Безопасность</th><th>Экономика</th><th>Потенциал</th></tr></thead><tbody>' +
           r.choices
             .map(
               (choice, i) =>
@@ -956,6 +1133,14 @@ document.addEventListener('click', (e) => {
   if (!current) return;
   const el = e.target.closest('button');
   if (!el) return;
+  if (el.dataset.mapRound !== undefined) {
+    archivedRound = Number(el.dataset.mapRound) || null;
+    renderBoard(current);
+    if (el.closest('#history')) $('mapRounds')?.scrollIntoView({ block: 'center' });
+    $('mapRounds')?.querySelector('[aria-pressed="true"]')?.focus({ preventScroll: true });
+  }
+  if (el.dataset.mapBorder) borderDetails(el.dataset.mapBorder);
+  if (el.dataset.mapPact) pactDetails(el.dataset.mapPact);
   if (el.dataset.score !== undefined) scoreDetails(Number(el.dataset.score));
   if (el.dataset.profile !== undefined) profileDetails(Number(el.dataset.profile));
   if (el.dataset.link !== undefined) linkDialog('host');

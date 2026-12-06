@@ -7,8 +7,9 @@
     <meta name="referrer" content="no-referrer" />
     <title>На грани войны</title>
     <link rel="stylesheet" href="style.css" />
+    <link rel="stylesheet" href="strategy.css?v=1" />
     <script defer src="qrcode.min.js"></script>
-    <script type="module" src="app.js"></script>
+    <script type="module" src="app.js?v=strategy-1"></script>
   </head>
   <body>
     <header class="masthead">
@@ -48,18 +49,31 @@
             <div class="panel-head">
               <div class="eyebrow">Региональная обстановка</div>
               <h2>Карта региона</h2>
+              <div
+                id="mapRounds"
+                class="map-rounds"
+                aria-label="Состояние поля по раундам"
+              ></div>
             </div>
             <div class="map-body">
-              <canvas
-                id="map"
-                width="1040"
-                height="700"
-                role="img"
-                aria-label="Карта шести вымышленных государств. Подробности под картой."
-              ></canvas>
+              <div class="game-board">
+                <canvas
+                  id="map"
+                  width="1040"
+                  height="700"
+                  role="img"
+                  aria-label="Карта шести вымышленных государств. Подробности под картой."
+                ></canvas>
+                <div
+                  id="mapMarkers"
+                  class="map-markers"
+                  aria-label="События на карте"
+                ></div>
+              </div>
               <div class="map-legend">
-                <span>● Столица</span><span>◆ Стратегический объект</span
-                ><span>┄ Транзит</span><span>◯ Зона кризиса</span>
+                <span>● Столица</span><span>■ Стратегический объект</span
+                ><span>┄ Транзит</span><span>▲ Усиление</span
+                ><span>━ Соглашение</span>
               </div>
             </div>
             <div id="mapNote" class="map-note"></div>

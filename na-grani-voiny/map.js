@@ -114,7 +114,9 @@ const relief = [
     [238, 349],
   ],
 ];
-export function mapDraw(canvas, s) {
+export function mapDraw(canvas, s, last, agreements, round) {
+  const markers = [];
+  const disruption = last?.choices[2]?.tension >= 3 && last?.choices[3]?.tension >= 3;
   const c = canvas.getContext('2d');
   if (!c) return;
   c.setTransform(canvas.width / 790, 0, 0, canvas.height / 530, 0, 0);
@@ -147,10 +149,9 @@ export function mapDraw(canvas, s) {
     c.fillStyle = color;
     c.fillText(text, x, y);
   };
-  c.fillStyle = '#e2ece9';
+  c.fillStyle = '#dce6e6';
   c.fillRect(0, 0, 790, 530);
-  for (let x = 28; x < 790; x += 30) for (let y = 19; y < 530; y += 30) dot(x, y, 0.8, '#b8cdca');
-  label('М О Р Е   Л И Р Ы', 628, 477, 14, '#547773');
+  for (let x = 28; x < 790; x += 30) for (let y = 19; y < 530; y += 30) dot(x, y, 0.8, '#adc0c0');
   label('С', 747, 58, 18, '#24453c');
   line(
     [
@@ -168,12 +169,12 @@ export function mapDraw(canvas, s) {
     const next = (i + 1) % 5;
     line(
       [hub[i], rim[i], ...coast[i], rim[next], hub[next]],
-      '#526a60',
-      1.25,
+      '#46575a',
+      1.8,
       s.countries[country].color + '72',
     );
   });
-  line(hub, '#526a60', 1.25, s.countries[3].color + '82');
+  line(hub, '#46575a', 1.8, s.countries[3].color + '82');
   c.globalAlpha = 0.44;
   for (const terrace of relief) line(terrace, '#677f70', 0.9);
   c.globalAlpha = 1;
@@ -188,8 +189,8 @@ export function mapDraw(canvas, s) {
       [603, 389],
       [679, 437],
     ],
-    '#456d63',
-    2,
+    disruption ? '#a64b37' : '#456d63',
+    disruption ? 3 : 2,
   );
   line(
     [
@@ -204,13 +205,12 @@ export function mapDraw(canvas, s) {
     2,
   );
   c.setLineDash([]);
-  const last = s.results.at(-1);
-  if (s.round >= 2) {
+  if (round >= 2) {
     c.setLineDash([3, 5]);
     dot(476, 302, 31, '#c24b2520', '#a8533e');
     c.setLineDash([]);
   }
-  if (s.round >= 4) dot(272, 87, 28, '#b8452525', '#a8533e');
+  if (round >= 4) dot(272, 87, 28, '#b8452525', '#a8533e');
   label('Плато Рейн', 485, 276, 12, '#713e2e');
   label('Пролив', 544, 429, 12, '#486961');
   for (const [x, y, text] of [
@@ -219,54 +219,44 @@ export function mapDraw(canvas, s) {
     [470, 302, 'Водохранилище'],
     [440, 390, 'Релейная станция'],
   ]) {
-    line(
-      [
-        [x, y - 5],
-        [x + 5, y],
-        [x, y + 5],
-        [x - 5, y],
-      ],
-      '#f6f7ed',
-      1,
-      '#63513d',
-    );
+    c.fillStyle = '#f6f7ed';
+    c.fillRect(x - 7, y - 7, 14, 14);
+    c.fillStyle = '#63513d';
+    c.fillRect(x - 5, y - 5, 10, 10);
     label(text, x + 8, y + 5, 10, '#4e4b37', 'left');
   }
-  const coordinated = s.agreements.filter((a) => ['active', 'fulfilled'].includes(a.status));
-  for (const [a, b] of s.borders) {
-    const key = a + '-' + b,
-      marker = edgePoints[key];
-    if (!marker) continue;
-    const alert = last?.trust[key] < last?.trustBefore[key];
-    const pact = coordinated.some((item) => item.members.includes(a) && item.members.includes(b));
-    if (alert || pact) dot(...marker, 5, alert ? '#b74636' : '#226350', '#f9f8ef');
-    if (last && [a, b].some((i) => last.choices[i].tension >= 3)) {
-      const mover = last.choices[a].tension >= 3 ? a : b;
-      const [x, y] = marker,
-        [cx, cy] = cities[mover],
-        dx = x - cx,
-        dy = y - cy,
-        length = Math.hypot(dx, dy);
-      const ux = dx / length,
-        uy = dy / length;
-      line(
-        [
-          [x - 25 * ux, y - 25 * uy],
-          [x - 6 * ux, y - 6 * uy],
-        ],
-        '#a74c37',
-        2,
-      );
-      line(
-        [
-          [x - 12 * ux - 3 * uy, y - 12 * uy + 3 * ux],
-          [x - 6 * ux, y - 6 * uy],
-          [x - 12 * ux + 3 * uy, y - 12 * uy - 3 * ux],
-        ],
-        '#a74c37',
-        2,
-      );
+  for (const pact of agreements) {
+    for (const member of pact.members.filter((i) => i !== pact.from)) {
+      line([cities[pact.from], cities[member]], '#286a57', 2.7);
     }
+  }
+  for (const [a, b] of s.borders) {
+    const key = a + '-' + b;
+    const point = edgePoints[key];
+    if (!point || !last) continue;
+    const movers = [a, b].filter((i) => last.choices[i].tension >= 3);
+    const delta = last.trust[key] - last.trustBefore[key];
+    if (!movers.length && delta >= 0) continue;
+    if (movers.length === 2) {
+      for (const i of movers) {
+        const [cx, cy] = cities[i];
+        const distance = Math.hypot(cx - point[0], cy - point[1]);
+        if (!distance) continue;
+        const x = point[0] + ((cx - point[0]) * 25) / distance;
+        const y = point[1] + ((cy - point[1]) * 25) / distance;
+        line(
+          [
+            [x, y - 6],
+            [x + 7, y + 6],
+            [x - 7, y + 6],
+          ],
+          '#fff9ef',
+          1.3,
+          '#993d28',
+        );
+      }
+    }
+    markers.push({ key, point, teams: [a, b], movers, delta, disruption: disruption && key === '2-3' });
   }
   s.countries.forEach((country, i) => {
     const [x, y] = center[i],
@@ -275,5 +265,6 @@ export function mapDraw(canvas, s) {
     dot(cx, cy, 4, '#1c3732', '#fff');
     label(country.capital, cx + 8, cy + 4, 11, '#1c3732', 'left');
   });
-  label('Условная карта · без масштаба', 28, 505, 11, '#51726d', 'left');
+  label('М О Р Е   Л И Р Ы', 628, 477, 14, '#547773');
+  return markers;
 }
