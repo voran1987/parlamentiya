@@ -613,3 +613,101 @@ a.tag {
 a.tag:hover {
   text-decoration: underline;
 }
+
+/* Таблицы содержатся внутри своей панели, а не расширяют страницу. */
+#dashboard, #dashboard > *, #countries, #history, #trust, #modalBody {
+  min-width: 0;
+  max-width: 100%;
+}
+.scroll {
+  width: 100%;
+  min-width: 0;
+  max-width: 100%;
+  overflow-x: auto;
+  overscroll-behavior-x: contain;
+  -webkit-overflow-scrolling: touch;
+}
+.scroll > table { min-width: 100%; }
+#modalBody { overflow-x: hidden; }
+@media (max-width: 720px) {
+  #dashboard .scroll, #modalBody .scroll {
+    overflow-x: hidden;
+    overflow-y: visible;
+  }
+  .responsive-table {
+    display: block;
+    width: 100%;
+    min-width: 0 !important;
+    border-collapse: separate;
+  }
+  .responsive-table thead { display: none; }
+  .responsive-table tbody {
+    display: grid;
+    grid-template-columns: repeat(auto-fit, minmax(min(100%, 280px), 1fr));
+    gap: .65rem;
+    padding: .65rem;
+    width: 100%;
+    min-width: 0;
+  }
+  .responsive-table tbody tr {
+    display: block;
+    min-width: 0;
+    max-width: 100%;
+    padding: .35rem .7rem;
+    border: 1px solid var(--line);
+    border-radius: 6px;
+    background: #fffdf7;
+    box-shadow: 0 1px 3px #253c3620;
+  }
+  .responsive-table tbody tr > th,
+  .responsive-table tbody tr > td {
+    min-width: 0;
+    max-width: 100%;
+    white-space: normal;
+    overflow-wrap: anywhere;
+    border-bottom: 1px solid var(--line);
+    padding: .4rem 0;
+    font-size: .85rem;
+  }
+  .responsive-table tbody tr > :first-child {
+    display: block;
+    text-align: left;
+    color: var(--ink);
+    background: transparent;
+    font-weight: 750;
+    font-size: 1rem;
+    padding: .48rem 0;
+  }
+  .responsive-table tbody tr > :not(:first-child) {
+    display: flex;
+    align-items: flex-start;
+    justify-content: flex-end;
+    flex-wrap: wrap;
+    gap: .12rem .45rem;
+    text-align: right;
+  }
+  .responsive-table tbody tr > :not(:first-child)::before {
+    content: attr(data-label);
+    flex: 1 1 45%;
+    min-width: 0;
+    text-align: left;
+    color: var(--muted);
+    font-size: .75rem;
+    font-weight: 650;
+    align-self: center;
+  }
+  .responsive-table tbody tr > :last-child { border-bottom: 0; }
+  .responsive-table tbody tr > .self-trust { display: none; }
+  .responsive-table tbody tr button.score {
+    max-width: 100%;
+    white-space: normal;
+    text-align: left;
+  }
+  #modalBody .responsive-table tbody {
+    grid-template-columns: minmax(0, 1fr);
+    padding: 0;
+  }
+  #history .result-block { padding-inline: .55rem; }
+  #history .result-block .scroll { margin-block: .55rem; }
+  #history .result-block .responsive-table tbody { padding-inline: .25rem; }
+}
