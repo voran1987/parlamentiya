@@ -1,4 +1,4 @@
-import { mapDraw } from './map.js?v=strategy-1';
+import { mapDraw } from './map.js?v=atlas2';
 
 const endpoint = 'https://logzbhhftwvqsrqvmnik.supabase.co/functions/v1/na-grani-voiny';
 const $ = (id) => document.getElementById(id);
@@ -590,9 +590,9 @@ function renderBoard(s) {
           '<button class="map-token" data-map-border="' +
           marker.key +
           '" style="--token-x:' +
-          x / 7.9 +
+          x / 10.4 +
           '%;--token-y:' +
-          y / 5.3 +
+          y / 7 +
           '%" aria-label="' +
           esc(name + (marker.disruption ? ' · Сбои транзита' : ' · Изменение на границе')) +
           '">' +
@@ -956,7 +956,7 @@ function results(s) {
   if (!s.results.length) return '<p class="pad muted">Изменения появятся после закрытия первого раунда.</p>';
   const final =
     s.phase === 'finished'
-      ? '<div class="pad"><h3>Итоговые баллы и цели</h3><div class="scroll"><table><thead><tr><th>Делегация</th><th>Баллы</th><th>Открытая цель</th><th>Конфиденциальная цель</th></tr></thead><tbody>' +
+      ? '<div class="pad"><h3>Итог кризиса: ' + esc(s.crisis?.name ?? 'Завершение противостояния') + '</h3><p>' + esc(s.crisis?.description ?? 'Оцените динамику риска и решений делегаций.') + '</p><h3>Итоговые баллы и цели</h3><div class="scroll"><table><thead><tr><th>Делегация</th><th>Баллы</th><th>Открытая цель</th><th>Конфиденциальная цель</th></tr></thead><tbody>' +
         s.countries
           .map((c, i) => ({ c, i }))
           .sort((a, b) => b.c.points - a.c.points)
