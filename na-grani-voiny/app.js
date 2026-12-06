@@ -612,7 +612,7 @@ function renderBoard(s) {
       (last ? 'Раскрытие · раунд ' + last.round : 'Игровое поле') +
       '</strong><span>' +
       summary +
-      '</span></div>' +
+      '</span></div><p class="atlas-dispute"><strong>Плато Рейн принадлежит Гелиону.</strong> Восточный участок оспаривает Вестария. Дарвения и Евория заинтересованы в доступе к ресурсам и транзиту.</p>' +
       (boardMarkers.some((m) => m.disruption)
         ? '<p class="transit-alert"><strong>Сбои транзита на плато Рейн.</strong> Вестария, Гелион и Евория: −3 к экономике.</p>'
         : '') +
@@ -722,7 +722,7 @@ function decisionForm(s) {
       )
       .join('') +
     '</div>' +
-    '<label>Обоснование <textarea name="reason" maxlength="240" rows="2"></textarea></label><div><button type="submit" class="primary">Зафиксировать решение</button></div><p class="form-result" role="status"></p></form>'
+    '<label>Обоснование <textarea name="reason" maxlength="240" rows="2" '+(s.version>=2?'required minlength="25" placeholder="Объясните, как решение влияет на угрозы и интересы вашей страны"':'')+'></textarea></label><div><button type="submit" class="primary">Зафиксировать решение</button></div><p class="form-result" role="status"></p></form>'
   );
 }
 function composeForm(s) {
