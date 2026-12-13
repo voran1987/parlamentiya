@@ -38,7 +38,7 @@ const clean=(value,min,max,label)=>{const s=typeof value==="string"?value.trim()
 const articleFor=id=>{const s=sections.find(x=>x.id===id);if(!s)throw fail("Неизвестная статья договора.");return s;};
 const choices=[{id:"month",label:"В течение месяца"},{id:"quarter",label:"В течение трёх месяцев"},{id:"half",label:"В течение полугода"}];
 export const deadlines=choices;
-export function initial(){return {version:1,stage:0,openedAt:null,phase:"lobby",lastTransition:Date.now(),proposals:[],messages:[],crisis:{},events:[],receipts:{}};}
+export function initial(){return {version:2,funds:[],signatures:{},support:[{},{}],stage:0,openedAt:null,phase:"lobby",lastTransition:Date.now(),proposals:[],messages:[],crisis:{},events:[],receipts:{}};}
 export function adopted(s,id){return s.proposals.find(p=>p.article===id&&p.status==="adopted")??null;}
 export function draftList(s,id){return s.proposals.filter(p=>p.article===id);}
 export function compute(s) {
@@ -65,11 +65,13 @@ export function compute(s) {
  return {outcome:peace,score:balance,complete,security,power,autonomy,rights,enforcement,verifications,accusations,vulnerabilities};
 }
 export function activity(s,role,p,now=Date.now()){
+ if(s.version===2&&orsena(s,role,p))return;
+ const last=s.version===2?7:5;
  if(p.action==="next"){
    if(role!=="host")throw fail("Переход между раундами доступен ведущему.",403);
-   if(s.stage>=5)throw fail("Игра уже завершена.");
-   s.stage++;s.phase=s.stage===5?"finished":"open";s.openedAt=now;s.lastTransition=now;
-   s.events.push({kind:"stage",stage:s.stage,at:now,description:stages[s.stage].name});return;
+   if(s.stage>=last)throw fail("Игра уже завершена.");
+   s.stage++;s.phase=s.stage===last?"finished":"open";s.openedAt=now;s.lastTransition=now;
+   s.events.push({kind:"stage",stage:s.stage,at:now,description:(s.version===2?agenda:stages)[s.stage].name});return;
  }
  if(p.action==="propose"){
    if(!isTeam(role))throw fail("Создавать статьи могут только делегации.",403);
@@ -126,7 +128,7 @@ export function activity(s,role,p,now=Date.now()){
  }
  if(p.action==="message"){
    if(!isTeam(role)||!isTeam(p.to)||role===p.to)throw fail("Укажите другую делегацию.");
-   if(s.stage===0||s.stage===5)throw fail("Переговоры сейчас закрыты.");
+   if(s.stage===0||s.phase==="finished")throw fail("Переговоры сейчас закрыты.");
    if(s.messages.filter(x=>x.from===role&&x.stage===s.stage).length>=12)throw fail("Лимит: 12 сообщений за раунд.");
    s.messages.push({id:p.request,from:role,to:p.to,text:clean(p.text,5,500,"Сообщение"),at:now,stage:s.stage,read:false});return;
  }
@@ -140,14 +142,82 @@ export function activity(s,role,p,now=Date.now()){
 export function visible(s,role){
  const host=role==="host",team=isTeam(role),safe=s.proposals.map(p=>({...p}));
  const crisisPublic=s.stage>=4||s.phase==="finished";
- const result=compute(s);
+ const modern=s.version===2;
+ const result=modern?assessment(s,compute(s)):compute(s);
+ if(modern&&s.stage<6)delete result.protocols;
+ if(modern&&s.stage<7){for(const k of Object.keys(result))if(!["complete","protocols","signed"].includes(k))delete result[k];}
+ 
  return {
   version:s.version,stage:s.stage,phase:s.phase,openedAt:s.openedAt,
-  stages,delegates:delegates.map((d,i)=>({name:d.name,short:d.short,color:d.color,public:d.public,target:d.target,...((host||role===i)?{private:d.private,voice:d.voice}:{})})),
+  stages:modern?agenda:stages,...(modern?{projects,funds:s.funds,signatures:s.signatures,package:s.package,report:s.report}:{}),delegates:delegates.map((d,i)=>({name:d.name,short:d.short,color:d.color,public:d.public,target:d.target,...((host||role===i)?{private:d.private+(modern?" "+instructions[i]:""),voice:d.voice}:{})})),
   sections,deadlines,crisisOptions,proposals:safe,
   messages:host?s.messages:team?s.messages.filter(m=>m.from===role||m.to===role):[],
   crisis:crisisPublic?s.crisis:team?{[role]:s.crisis[role]}:{},
   events:s.events.slice(-40),result:result,role,
   secrets:host?delegates.map(d=>d.private):undefined
  };
+}
+
+const agenda = [
+ ["Регистрация и мандаты",12,"После четырёх лет войны в Орсене действует перемирие. Изучите карту и закрытые инструкции. Согласуйте в команде условия, без которых вы не подпишете договор."],
+ ["Перемирие",12,stages[1].brief],
+ ["Устройство государства",18,stages[2].brief],
+ [stages[3].name,7,stages[3].brief],
+ ["Пакет соглашений",15,"Завершите пять статей. Комиссия распределяет 100 единиц помощи. Проверьте, кому поручено исполнение."],
+ ["Подписание в Лирене",4,"Текст и бюджет зафиксированы. Три политические стороны решают, подписать ли весь пакет. Без трёх подписей соглашение не вступит в силу."],
+ ["Шесть месяцев спустя",10,"Обсудите последствия решений. Для дополнительного протокола нужны согласие трёх сторон и поддержка ответственной делегации."],
+ ["Разбор конференции",12,"Откройте итоги. Сравните интересы делегаций и последствия для жителей Орсены."]
+].map(([name,minutes,brief])=>({name,minutes,brief}));
+const projects=[["Жильё",35],["Возвращение семей",25],["Дороги",30],["Суды",20],["Выборы",15],["Школьный обмен",15],["Компенсации",30]];
+const instructions=[
+ "До выборов два месяца. Парламент не примет передачу всех налогов регионам. Предложите общий фонд вместо единого тарифа.",
+ "Совет региона требует местного бюджета. Предложите центру аудит расходов в обмен на налоговые полномочия.",
+ "Семьи из Долины требуют гарантий. Уступите в вопросе очередности председательства в обмен на представительство и право обжалования.",
+ "У вас есть один компромиссный пакет. Соберите позиции трёх сторон и внесите предложение до подписания.",
+ "Архив наблюдателей неполон. Вы можете опубликовать заключение о пределах проверки в ходе кризиса.",
+ "Доноры гарантируют только 100 единиц. До подписания согласуйте приоритеты с регионами и распределите средства."
+];
+function orsena(s,r,p){
+ const i=p.index;
+ if(p.action==="fund"){
+   if(r!==5||s.stage<1||s.stage>4||!Number.isInteger(i)||!projects[i]) throw fail("Распределение средств недоступно.",403);
+   const next=s.funds.includes(i)?s.funds.filter(j=>j!==i):[...s.funds,i];
+   if(next.reduce((a,j)=>a+projects[j][1],0)>100)throw fail("Бюджет исчерпан. Снимите другое обязательство.");
+   s.funds=next;
+ }else if(p.action==="publish"){
+   if(r===3&&s.stage>=1&&s.stage<=4&&!s.package)s.package=clean(p.text,10,400,"Компромисс");
+   else if(r===4&&s.stage===3)s.report=true;
+   else throw fail("Публикация недоступна.",403);
+ }else if(p.action==="sign"){
+   if(!isTeam(r)||r>2||s.stage!==5||!s.proposals.some(x=>x.status==="adopted"))throw fail("Подписание недоступно.",403);
+   s.signatures[r]=true;
+ }else if(p.action==="protocol"){
+   if(!isTeam(r)||s.stage!==6||![0,1].includes(i))throw fail("Протокол недоступен.",403);
+   s.support[i][r]=!s.support[i][r];
+ }else return false;
+ return true;
+}
+function assessment(s,base){
+ const opt=id=>adopted(s,id)?.option;
+ const power=opt("power"),auto=opt("autonomy"),rights=opt("return"),control=opt("implementation"),security=opt("ceasefire");
+ const signed=Object.keys(s.signatures).length===3;
+ const has=i=>s.funds.includes(i);
+ const external=control==="international"||security==="international";
+ const cases=signed?[
+ [auto==="broad"?"Север отказался перечислять налоги в общий бюджет.":power==="rotation"?"Смена председателя остановила утверждение бюджета.":"Муниципалитеты оспорили распределение мест в столице.","Создать согласительный совет с равным представительством общин. Решения займут больше времени.",3],
+ [!rights?"Семьи в Долине не получили права на возвращение.":rights==="choice"&&!has(6)?"Обещанные компенсации остались без финансирования.":has(0)?"На восстановленные дома претендуют сразу две семьи.":"В Долине семьи ждут жилья в переполненных общежитиях.","Ввести реестр заявлений и апелляцию. До проверки спорные вселения откладываются.",5]
+ ]:[
+ ["Без общего договора муниципалитеты перестали обмениваться сведениями.","Установить временный порядок обмена информацией под наблюдением миссии.",4],
+ ["Доноры заморозили программу восстановления.","Выделить гуманитарную помощь через независимую комиссию без признания статуса территорий.",5]
+ ];
+ const protocols=cases.map(([problem,solution,lead],i)=>({problem,solution,lead,votes:s.support[i],passed:[0,1,2,lead].every(j=>s.support[i][j])}));
+ const points=(...xs)=>Math.round(xs.filter(Boolean).length*100/xs.length);
+ const institutions=points(power,auto,auto!=="broad"&&auto,has(4),protocols[0].passed);
+ const trust=points(base.verifications>=3,!base.accusations,has(5),s.report,protocols[1].passed);
+ const recovery=points(has(0),has(1),has(2),rights==="choice"?has(6):has(3));
+ const autonomyScore=points(auto==="broad",auto==="shared"||auto==="broad",security,signed);
+ const goals=[points(signed,power,security==="international",auto&&auto!=="broad"),autonomyScore,points(power,rights,has(3),has(1)),points(base.complete>=4,signed,s.package,protocols[0].passed),points(security,control,s.report,base.verifications>=3),points(rights,has(0),has(2),has(1))];
+ const score=Math.round((base.security+institutions+trust+recovery+base.enforcement+base.rights)/6);
+ const outcome=!signed?"Договор не вступил в силу":!security?"Перемирие без гарантий":institutions<50?"Институциональный тупик":!control||trust<50?"Негативный мир":external&&!has(3)?"Зависимость от внешних гарантий":score>=65&&protocols.every(x=>x.passed)?"Устойчивое соглашение":"Хрупкое урегулирование";
+ return {...base,score,outcome,goals,institutions,trust,recovery,protocols,signed};
 }

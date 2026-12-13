@@ -76,10 +76,10 @@ function displayTab(){
  document.querySelectorAll('.tabs [data-tab]').forEach(x=>x.setAttribute('aria-pressed',String(x.dataset.tab===selectedTab)));
  for(const t of ['conference','agreement','talks','outcome'])$('content-'+t).hidden=t!==selectedTab;
 }
-function stageTag(s){return s.stage===0?'Подготовка':s.stage===5?'Завершено':'Этап '+s.stage+' из 4';}
+function stageTag(s){return s.stage===0?'Подготовка':s.phase==='finished'?'Завершено':'Этап '+s.stage+' из '+(s.stages.length-2);}
 function clock(){
  if(!state||!state.openedAt){$('clock').textContent='—';return;}
- if(state.stage===5){$('clock').textContent='Итог';return;}
+ if(state.phase==='finished'){$('clock').textContent='Итог';return;}
  const duration=state.stages[state.stage].minutes*60000,remain=duration-(Date.now()-state.openedAt);
  const sec=Math.max(0,Math.ceil(remain/1000));
  $('clock').textContent=Math.floor(sec/60)+':'+String(sec%60).padStart(2,'0');
@@ -94,14 +94,15 @@ function render(s){
  renderConference(s);
  renderAgreement(s);
  renderTalks(s);
- renderOutcome(s);
+ if(s.version!==2||s.stage===7)renderOutcome(s);
+ if(s.version===2)renderOrsena(s);
  displayTab();
 }
 function renderTeacher(s){
  const el=$('hostTop');el.hidden=!host();if(!host())return;
  const pending=(s.pending||[]).map(p=>'<div class="application"><p><b>'+esc(p.name)+'</b> · '+esc(roleName(s,p.role))+'</p><div class="action-row"><button data-approval="approve" data-member="'+esc(p.id)+'">Принять</button><button data-approval="reject" data-member="'+esc(p.id)+'">Отклонить</button></div></div>').join('');
- const nextLabel=s.stage===0?'Начать переговоры':s.stage===4?'Завершить конференцию':s.stage===5?'Игра завершена':'Открыть следующий этап';
- el.innerHTML='<section class="paper"><div class="host-actions"><div><strong>Кабинет ведущего</strong><p class="muted">Подключено: '+s.connections.reduce((a,b)=>a+b,0)+' устройств. Команд: '+s.connections.filter(Boolean).length+' из 6.</p></div><div class="inline"><button data-links>QR и ссылки</button><button data-public class="quiet">Общий экран</button><button class="primary" data-next '+(s.stage===5?'disabled':'')+'>'+esc(nextLabel)+'</button></div></div>'+(pending?'<div class="applications"><p class="muted">Заявки ожидают подтверждения</p>'+pending+'</div>':'')+'</section>';
+ const nextLabel=s.version===2&&s.stage<7?'Далее · '+s.stages[s.stage+1].name:s.stage===0?'Начать переговоры':s.stage===4?'Завершить конференцию':s.phase==='finished'?'Игра завершена':'Открыть следующий этап';
+ el.innerHTML='<section class="paper"><div class="host-actions"><div><strong>Кабинет ведущего</strong><p class="muted">Подключено: '+s.connections.reduce((a,b)=>a+b,0)+' устройств. Команд: '+s.connections.filter(Boolean).length+' из 6.</p></div><div class="inline"><button data-links>QR и ссылки</button><button data-public class="quiet">Общий экран</button><button class="primary" data-next '+(s.phase==='finished'?'disabled':'')+'>'+esc(nextLabel)+'</button></div></div>'+(pending?'<div class="applications"><p class="muted">Заявки ожидают подтверждения</p>'+pending+'</div>':'')+'</section>';
 }
 function renderConference(s){
  $('story').innerHTML='<div class="eyebrow">Переговорная повестка</div><h2>'+esc(s.stages[s.stage].name)+'</h2><p class="brief-p">'+esc(s.stages[s.stage].brief)+'</p>'+(s.stage===3?'<p class="warning section-gap"><b>Информация не подтверждена.</b> Взрыв на дороге вызвал взаимные обвинения. Миссия безопасности не установила исполнителя. Проверьте факты прежде, чем принимать меры.</p>':'')+
@@ -112,7 +113,7 @@ function renderConference(s){
  }else{
   $('teamProfile').innerHTML='<div class="eyebrow">Состав конференции</div><h2>Шесть делегаций</h2><p class="muted section-gap">Подпись нужна от первых трёх. Остальные предлагают меры, участвуют в переговорах и могут готовить проекты статей.</p>'+(host()?'<button class="quiet section-gap" data-secrets>Закрытые инструкции</button>':'');
  }
- $('state').innerHTML='<div class="state-lead"><div><div class="eyebrow">Состояние переговоров</div><h2>Согласовано '+s.result.complete+' из 5 статей</h2></div>'+chip(s.stage===5?s.result.outcome:'Переговоры продолжаются')+'</div><div class="meter" role="progressbar" aria-valuenow="'+s.result.complete+'" aria-valuemax="5"><div class="meter-fill" style="width:'+(s.result.complete*20)+'%"></div></div><div class="grid-six">'+s.delegates.map((d,i)=>'<div class="delegation" style="--color:'+esc(d.color)+'"><h3>'+esc(d.short)+'</h3><p>'+esc(d.public)+'</p>'+(host()?'<div class="profile-status">'+(s.connections[i]?'Подключено: '+s.connections[i]:'Не подключена')+'</div>':'')+'</div>').join('')+'</div>';
+ $('state').innerHTML='<div class="state-lead"><div><div class="eyebrow">Состояние переговоров</div><h2>Согласовано '+s.result.complete+' из 5 статей</h2></div>'+chip(s.phase==='finished'?s.result.outcome:'Переговоры продолжаются')+'</div><div class="meter" role="progressbar" aria-valuenow="'+s.result.complete+'" aria-valuemax="5"><div class="meter-fill" style="width:'+(s.result.complete*20)+'%"></div></div><div class="grid-six">'+s.delegates.map((d,i)=>'<div class="delegation" style="--color:'+esc(d.color)+'"><h3>'+esc(d.short)+'</h3><p>'+esc(d.public)+'</p>'+(host()?'<div class="profile-status">'+(s.connections[i]?'Подключено: '+s.connections[i]:'Не подключена')+'</div>':'')+'</div>').join('')+'</div>';
  const el=$('crisis');el.hidden=s.stage!==3;el.innerHTML=s.stage===3?crisisForm(s):'';
 }
 function crisisForm(s){
@@ -148,13 +149,13 @@ function formFields(s,proposal){
 function proposalForm(s){return '<section class="paper"><div class="eyebrow">Предложение делегации</div><h2>Внести проект статьи</h2><p class="muted section-gap">Любая делегация может внести текст, но утвердить его должны правительство, автономия и третья община. Уточните и процедуру, и сроки.</p><form id="proposalFormData" class="section-gap">'+formFields(s,null)+'<p class="hint">Исполнение не оценивается по свободному тексту автоматически. В конце обсуждения преподаватель проверяет реалистичность условий.</p><button type="submit" class="primary section-gap">Передать проект на голосование</button></form></section>';}
 function renderTalks(s){
  if(team()){
-  $('compose').innerHTML='<section class="paper"><div class="eyebrow">Закрытая переписка</div><h2>Сообщение другой делегации</h2><form id="messageForm" class="section-gap"><div class="field"><label>Получатель</label><select name="to" required>'+s.delegates.map((d,i)=>i===s.role?'':'<option value="'+i+'">'+esc(d.short)+'</option>').join('')+'</select></div><div class="field form-row"><label>Позиция, предложение или уточнение</label><textarea name="text" minlength="5" maxlength="500" required placeholder="Наша делегация готова поддержать проект при условии..."></textarea></div><button type="submit" class="primary" '+([0,5].includes(s.stage)?'disabled':'')+'>Отправить сообщение</button></form></section>';
+  $('compose').innerHTML='<section class="paper"><div class="eyebrow">Закрытая переписка</div><h2>Сообщение другой делегации</h2><form id="messageForm" class="section-gap"><div class="field"><label>Получатель</label><select name="to" required>'+s.delegates.map((d,i)=>i===s.role?'':'<option value="'+i+'">'+esc(d.short)+'</option>').join('')+'</select></div><div class="field form-row"><label>Позиция, предложение или уточнение</label><textarea name="text" minlength="5" maxlength="500" required placeholder="Наша делегация готова поддержать проект при условии..."></textarea></div><button type="submit" class="primary" '+((s.stage===0||s.phase==="finished")?'disabled':'')+'>Отправить сообщение</button></form></section>';
  }else $('compose').innerHTML='<p class="muted">Переписка делегаций. Общий экран не получает закрытые сообщения.</p>';
  $('messages').innerHTML=s.messages.length?[...s.messages].reverse().map(m=>'<div class="message '+(m.to===s.role&&!m.read?'unread':'')+'"><div class="message-head">'+esc(roleName(s,m.from))+' → '+esc(roleName(s,m.to))+' <small>Этап '+m.stage+' · '+fmt(m.at)+'</small></div><p>'+esc(m.text)+'</p>'+(m.to===s.role&&!m.read?'<div class="action-row"><button data-read="'+esc(m.id)+'">Отметить прочитанным</button></div>':'')+'</div>').join(''):'<p class="muted">Сообщений пока нет. Переговоры начинаются с первого обращения.</p>';
 }
 function renderOutcome(s){
- const x=s.result,isFinal=s.stage===5;
- $('results').innerHTML='<section class="paper"><div class="eyebrow">'+(isFinal?'Итог конференции':'Предварительный результат')+'</div><h2 class="outcome-title">'+esc(isFinal?x.outcome:'Соглашение формируется')+'</h2><div class="state-lead"><p>Согласовано '+x.complete+' из 5 статей</p><strong>Индекс устойчивости '+x.score+'/100</strong></div><div class="indicator-grid">'+[['Безопасность',x.security],['Общая власть',x.power],['Автономия',x.autonomy],['Права жителей',x.rights],['Исполнение',x.enforcement]].map(([label,v])=>'<div class="indicator"><strong>'+v+'</strong><span>'+esc(label)+'</span></div>').join('')+'</div><p class="muted">Условный индекс учитывает пять тем договора и реакцию на кризис. Свободный текст анализируют участники и преподаватель, не автоматический алгоритм.</p>'+(x.vulnerabilities.length?'<div class="warning section-gap"><strong>Нерешённые вопросы</strong><ul>'+x.vulnerabilities.map(v=>'<li>'+esc(v)+'</li>').join('')+'</ul></div>':'<p class="section-gap">Все пять основных вопросов отражены в согласованных статьях.</p>')+'<div class="ruleline"></div><h3>Позиции по кризису</h3><p class="muted section-gap">За независимую проверку: '+x.verifications+' из 6. Публичные обвинения: '+x.accusations+'.</p>'+(s.stage>=4?'<div class="results-grid section-gap">'+s.delegates.map((d,i)=>'<div class="result-line">'+esc(d.short)+' <strong>'+esc(s.crisisOptions.find(v=>v.id===s.crisis[i])?.name??'Не ответили')+'</strong></div>').join('')+'</div>':'<p class="muted section-gap">Ответы откроются после завершения кризисного раунда.</p>')+'</section><section class="paper"><h2>Обсуждение</h2><p class="brief-p">Кто получил политические гарантии, а кто отказался от части требований? Какие положения можно проверить? Что произойдёт при нарушении перемирия? Можно ли считать конфликт разрешённым, если насилие прекратилось?</p></section>';
+ const x=s.result,isFinal=s.phase==='finished';
+ $('results').innerHTML='<section class="paper"><div class="eyebrow">'+(isFinal?'Итог конференции':'Предварительный результат')+'</div><h2 class="outcome-title">'+esc(isFinal?x.outcome:'Соглашение формируется')+'</h2><div class="state-lead"><p>Согласовано '+x.complete+' из 5 статей</p><strong>Индекс устойчивости '+x.score+'/100</strong></div><div class="indicator-grid">'+[['Безопасность',x.security],['Общая власть',x.power],['Автономия',x.autonomy],['Права жителей',x.rights],['Исполнение',x.enforcement]].map(([label,v])=>'<div class="indicator"><strong>'+v+'</strong><span>'+esc(label)+'</span></div>').join('')+'</div><p class="muted">Условный индекс описывает сценарий игры. Свободный текст анализируют участники и преподаватель, не автоматический алгоритм.</p>'+(x.vulnerabilities.length?'<div class="warning section-gap"><strong>Нерешённые вопросы</strong><ul>'+x.vulnerabilities.map(v=>'<li>'+esc(v)+'</li>').join('')+'</ul></div>':'<p class="section-gap">Все пять основных вопросов отражены в согласованных статьях.</p>')+'<div class="ruleline"></div><h3>Позиции по кризису</h3><p class="muted section-gap">За независимую проверку: '+x.verifications+' из 6. Публичные обвинения: '+x.accusations+'.</p>'+(s.stage>=4?'<div class="results-grid section-gap">'+s.delegates.map((d,i)=>'<div class="result-line">'+esc(d.short)+' <strong>'+esc(s.crisisOptions.find(v=>v.id===s.crisis[i])?.name??'Не ответили')+'</strong></div>').join('')+'</div>':'<p class="muted section-gap">Ответы откроются после завершения кризисного раунда.</p>')+'</section><section class="paper"><h2>Обсуждение</h2><p class="brief-p">Кто получил политические гарантии, а кто отказался от части требований? Какие положения можно проверить? Что произойдёт при нарушении перемирия? Можно ли считать конфликт разрешённым, если насилие прекратилось?</p></section>';
 }
 function openModal(title,content){$('modalTitle').textContent=title;$('modalContent').innerHTML=content;if(!$('modal').open)$('modal').showModal();}
 function inviteModal(){
@@ -187,6 +188,12 @@ async function initialize(){
  document.body.addEventListener('click',async e=>{
   const button=e.target.closest('button');
   if(!button)return;
+  if(button.dataset.act){
+    const action=button.dataset.act;
+    const text=action==='publish'&&state.role===3?prompt('Сформулируйте единый компромисс (10–400 знаков)'):'';
+    if(text===null||action==='sign'&&!confirm('Подписать пакет от имени делегации? Отозвать подпись нельзя.'))return;
+    await mutate(action,{index:Number(button.dataset.i),text});return;
+  }
   if(button.dataset.tab){selectedTab=button.dataset.tab;displayTab();return;}
   if(button.dataset.links!==undefined||button.id==='invite'){inviteModal();return;}
   if(button.dataset.secrets!==undefined){secretModal(state);return;}
@@ -238,4 +245,43 @@ async function poll(force=false){
  }catch(e){$('network').textContent='Нет связи';if(force)toast(e.message,true);}
  finally{polling=false;}
 }
+let lastRound=-1;
 initialize();
+
+function renderOrsena(s){
+ const x=s.result,r=s.role,n=s.stage;
+ if(lastRound!==n){
+   if(n>=3)selectedTab=n===7?'outcome':'conference';
+   lastRound=n;
+ }
+ if(!$('orsena'))$('content-conference').insertAdjacentHTML('afterbegin','<div id="orsena"></div>');
+ const map=document.querySelector('.atlas');
+ const box=$('orsena'), open=box.querySelector('details')?.open??n===0;
+ const action=(a,label,i=0,on=false)=>'<button data-act="'+a+'" data-i="'+i+'" class="'+(on?'chosen':'')+'">'+esc(label)+'</button>';
+ const card=(title,body)=>'<section class="paper"><h2>'+esc(title)+'</h2>'+body+'</section>';
+ const names=v=>s.delegates.filter((_,i)=>v[i]).map(d=>esc(d.short)).join(', ')||'пока никто';
+ const spent=s.projects.reduce((a,p,i)=>a+(s.funds.includes(i)?p[1]:0),0);
+ let html='';
+ if(n>=5){
+  const articles=s.proposals.filter(p=>p.status==='adopted').map(p=>'<h3>'+esc(s.sections.find(a=>a.id===p.article).name)+'</h3><p>'+esc(p.body)+'</p><small>'+esc(p.responsible)+' · '+esc(s.deadlines.find(d=>d.id===p.deadline)?.label)+'</small>').join('');
+  html+=card(x.signed?'Лиренское соглашение подписано':n===5?'Лиренское соглашение · '+x.complete+' из 5 статей':'Пакет не вступил в силу',
+   '<p>Подписали — '+names(s.signatures)+'</p>'+(n===5?articles||'Согласованных статей нет.':'')+
+   (n===5&&team()&&r<3&&!s.signatures[r]&&x.complete?action('sign','Подписать весь пакет'):''));
+ }
+ (x.protocols||[]).forEach((p,i)=>{
+  html+=card(p.problem,'<p>'+esc(p.solution)+'</p><p>Нужны три политические стороны и '+esc(s.delegates[p.lead].short)+'.</p><p>За — '+names(p.votes)+'</p><strong>'+(p.passed?'Протокол согласован':'Недостаточно голосов')+'</strong> '+(team()&&n===6&&(r<3||r===p.lead)?action('protocol',p.votes[r]?'Отозвать поддержку':'Поддержать протокол',i,p.votes[r]):''));
+ });
+ if(s.package||r===3&&n>0&&n<5)html+=card('Предложение посредников',s.package?esc(s.package):action('publish','Внести компромисс один раз'));
+ if(s.report||r===4&&n===3)html+=card('Заключение миссии',s.report?'Данных для установления ответственности недостаточно. Требуется независимая проверка.':action('publish','Опубликовать заключение о нехватке данных'));
+ const editable=r===5&&n>0&&n<5;
+ html+=card('Фонд восстановления · '+spent+' из 100',editable?'<p>Выберите проекты. Повторное нажатие снимает финансирование.</p>'+s.projects.map(([name,cost],i)=>action('fund',(s.funds.includes(i)?'✓ ':'')+name+' · '+cost,i,s.funds.includes(i))).join(''):s.funds.map(i=>s.projects[i].join(' · ')).join(', ')||'Финансирование пока не выделено.');
+ box.innerHTML=html+'<section class="paper"><details '+(open?'open':'')+'><summary>Карта Орсены и позиции регионов</summary><div id="regionMap"></div><p>Север (охра) контролирует автономная администрация. Лирен и Озерск (зелёный) подчиняются центру. В Долине (песочный) живут все три общины. Из 124 тысяч жителей осталось 76 тысяч. Порт связывает регионы, но спор о таможенных доходах блокирует восстановление дорог.</p></details></section>';
+ if(map)$('regionMap').append(map);
+ if(n<7){
+  $('results').innerHTML=card('Итоги откроются после проверки договора','Согласовано статей — '+x.complete+' из 5. Обсудите, как проверить исполнение каждой статьи.');
+ }else{
+  $('results').insertAdjacentHTML('afterbegin',card('Шесть месяцев спустя','<p>Работа институтов — '+x.institutions+'% · Доверие — '+x.trust+'% · Восстановление — '+x.recovery+'%</p><p>Общий индекс усредняет эти три оценки с безопасностью, правами жителей и исполнением. Отдельно проверяются подписи и протоколы.</p>')+
+   card('Выполнение целей делегаций',x.goals.map((v,i)=>'<p>'+esc(s.delegates[i].name)+' — '+v+'%<br><small>'+['Подписи, общая власть, внешнее наблюдение, ограничение автономии','Широкая автономия, региональные полномочия, перемирие, подписи','Представительство, права жителей, суды, возвращение семей','Четыре статьи, подписи, компромисс, первый протокол','Перемирие, контроль, заключение, три голоса за проверку','Права жителей, жильё, дороги, возвращение семей'][i]+'</small></p>').join('')+'<p>Каждая выполненная из четырёх модельных целей даёт 25%. Чьи интересы удалось защитить ценой уступок других сторон?</p>')+
+   card('Обсуждение',(!x.signed?'Какая уступка позволила бы собрать три подписи?':!s.funds.includes(3)?'Кто будет рассматривать имущественные споры без финансирования судов?':'Что произойдёт при прекращении внешнего надзора?')+' Сравните с Дейтонским соглашением 1995 года. Как связаны устройство власти (приложение 4) и право беженцев на возвращение (приложение 7)?'));
+ }
+}

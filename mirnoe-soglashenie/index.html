@@ -3,25 +3,38 @@
 <head>
 <meta charset="UTF-8"><meta name="viewport" content="width=device-width, initial-scale=1">
 <meta name="theme-color" content="#f5f3ed">
-<title>Мирное соглашение · Переговорная симуляция</title>
-<link rel="stylesheet" href="style.css?v=peace1">
+<title>Мирное соглашение · Подписать недостаточно</title>
+<link rel="stylesheet" href="style.css?v=orsena2">
 <script defer src="../na-grani-voiny/qrcode.min.js"></script>
-<script defer src="app.js?v=peace1"></script>
+<script defer src="app.js?v=orsena2"></script>
 </head>
 <body>
 <header class="topbar">
   <div class="topbrand"><div class="emblem" aria-hidden="true">✦</div><div><a href="./" class="brand">Мирное соглашение</a><p>Политическая конфликтология · Переговорная конференция</p></div></div>
-  <div class="topactions"><span id="network" role="status">Локальная версия</span><button class="quiet" id="invite" hidden>Подключение <span aria-hidden="true">▦</span></button></div>
+  <div class="topactions"><span id="network" role="status">Орсена</span><button class="quiet" id="invite" hidden>Подключение <span aria-hidden="true">▦</span></button></div>
 </header>
 <div id="toast" class="toast" role="status" hidden></div>
 <main>
 <section id="landing" class="landing">
-  <div class="eyebrow">Интерактивный семинар · 90 минут · 6 делегаций</div>
-  <h1>Прекратить войну.<br><em>Сохранить мир.</em></h1>
-  <p>Разработайте мирное соглашение, согласуйте устройство государства и проверьте, выдержит ли договор новый кризис.</p>
-  <button id="create" class="primary large">Создать переговорную комнату <span aria-hidden="true">↗</span></button>
+  <div class="intro"><div class="eyebrow">Интерактивный семинар · 90 минут · 6 делегаций</div>
+  <h1>Мирное<br>соглашение.<br><em>Подписать недостаточно</em></h1>
+  <p>В Орсене наступило перемирие. Договоритесь о будущем страны и узнайте, что станет с вашим соглашением через полгода.</p>
+  <button id="create" class="primary large">Создать переговорную комнату</button>
   <p class="tiny">Для преподавателя. Студенты подключаются по QR-коду без регистрации.</p>
-  <div class="landing-grid"><div><strong>05</strong><span>статей договора</span></div><div><strong>03</strong><span>обязательных подписи</span></div><div><strong>01</strong><span>непредвиденный кризис</span></div></div>
+</div><div class="atlas"><svg viewBox="0 0 540 430" xmlns="http://www.w3.org/2000/svg" aria-label="Карта Орсены" role="img">
+<defs><pattern id="grid" width="36" height="36" patternUnits="userSpaceOnUse"><path d="M36 0H0V36" stroke="#aad0c6" stroke-opacity=".16" fill="none"/></pattern>
+<path id="land" d="M52 204L76 163 68 139 121 126 145 80 192 82 224 48 251 63 294 42 310 51 324 81 375 91 398 123 438 115 452 148 490 170 470 203 485 242 452 256 444 298 387 309 361 351 319 342 289 381 242 364 206 379 194 346 149 345 127 306 88 300 94 262 65 240 78 223Z"/><clipPath id="cut"><use href="#land"/></clipPath></defs>
+<rect width="540" height="430" fill="url(#grid)"/>
+<g fill="none" stroke="#92c3b9" opacity=".23"><use href="#land" transform="translate(270 215) scale(1.06) translate(-270 -215)"/><use href="#land" transform="translate(270 215) scale(1.11) translate(-270 -215)"/><use href="#land" transform="translate(270 215) scale(1.1600000000000001) translate(-270 -215)"/><use href="#land" transform="translate(270 215) scale(1.21) translate(-270 -215)"/><use href="#land" transform="translate(270 215) scale(1.26) translate(-270 -215)"/><use href="#land" transform="translate(270 215) scale(1.31) translate(-270 -215)"/><use href="#land" transform="translate(270 215) scale(1.36) translate(-270 -215)"/><use href="#land" transform="translate(270 215) scale(1.4100000000000001) translate(-270 -215)"/><use href="#land" transform="translate(270 215) scale(1.46) translate(-270 -215)"/><use href="#land" transform="translate(270 215) scale(1.51) translate(-270 -215)"/><use href="#land" transform="translate(270 215) scale(1.56) translate(-270 -215)"/><use href="#land" transform="translate(270 215) scale(1.61) translate(-270 -215)"/><use href="#land" transform="translate(270 215) scale(1.6600000000000001) translate(-270 -215)"/><use href="#land" transform="translate(270 215) scale(1.71) translate(-270 -215)"/><use href="#land" transform="translate(270 215) scale(1.7600000000000002) translate(-270 -215)"/></g>
+<use href="#land" fill="#bcd1af" stroke="#ffedc7" stroke-width="4"/>
+<g clip-path="url(#cut)"><path fill="#e1ae76" d="M0 0H540V132L397 143 363 181 321 166 294 183 239 168 198 201 138 179 110 221 0 193Z"/><path fill="#e7d8ac" d="M540 132L397 143 363 181 321 166 294 183 316 230 289 270 344 315 329 400H540Z"/>
+<g stroke="#463f2b" stroke-dasharray="5 4" fill="none"><path d="M0 193L110 221 138 179 198 201 239 168 294 183 321 166 363 181 397 143 540 132M294 183L316 230 289 270 344 315 329 400"/></g>
+<path d="M0 88l9 -14 10 14 -10 -7Z" fill="#695337" opacity=".28"/><path d="M16 98l9 -14 10 14 -10 -7Z" fill="#695337" opacity=".28"/><path d="M32 108l9 -14 10 14 -10 -7Z" fill="#695337" opacity=".28"/><path d="M48 118l9 -14 10 14 -10 -7Z" fill="#695337" opacity=".28"/><path d="M64 88l9 -14 10 14 -10 -7Z" fill="#695337" opacity=".28"/><path d="M80 98l9 -14 10 14 -10 -7Z" fill="#695337" opacity=".28"/><path d="M96 108l9 -14 10 14 -10 -7Z" fill="#695337" opacity=".28"/><path d="M112 118l9 -14 10 14 -10 -7Z" fill="#695337" opacity=".28"/><path d="M128 88l9 -14 10 14 -10 -7Z" fill="#695337" opacity=".28"/><path d="M144 98l9 -14 10 14 -10 -7Z" fill="#695337" opacity=".28"/><path d="M10 108l9 -14 10 14 -10 -7Z" fill="#695337" opacity=".28"/><path d="M26 118l9 -14 10 14 -10 -7Z" fill="#695337" opacity=".28"/><path d="M202 100l9 -14 10 14 -10 -7Z" fill="#695337" opacity=".28"/><path d="M218 110l9 -14 10 14 -10 -7Z" fill="#695337" opacity=".28"/><path d="M234 120l9 -14 10 14 -10 -7Z" fill="#695337" opacity=".28"/><path d="M250 130l9 -14 10 14 -10 -7Z" fill="#695337" opacity=".28"/><path d="M266 100l9 -14 10 14 -10 -7Z" fill="#695337" opacity=".28"/><path d="M282 110l9 -14 10 14 -10 -7Z" fill="#695337" opacity=".28"/><path d="M298 120l9 -14 10 14 -10 -7Z" fill="#695337" opacity=".28"/><path d="M164 130l9 -14 10 14 -10 -7Z" fill="#695337" opacity=".28"/><path d="M180 100l9 -14 10 14 -10 -7Z" fill="#695337" opacity=".28"/><path d="M196 110l9 -14 10 14 -10 -7Z" fill="#695337" opacity=".28"/><path d="M212 120l9 -14 10 14 -10 -7Z" fill="#695337" opacity=".28"/><path d="M228 130l9 -14 10 14 -10 -7Z" fill="#695337" opacity=".28"/><path d="M404 112l9 -14 10 14 -10 -7Z" fill="#695337" opacity=".28"/><path d="M420 122l9 -14 10 14 -10 -7Z" fill="#695337" opacity=".28"/><path d="M436 132l9 -14 10 14 -10 -7Z" fill="#695337" opacity=".28"/><path d="M452 142l9 -14 10 14 -10 -7Z" fill="#695337" opacity=".28"/><path d="M468 112l9 -14 10 14 -10 -7Z" fill="#695337" opacity=".28"/><path d="M334 122l9 -14 10 14 -10 -7Z" fill="#695337" opacity=".28"/><path d="M350 132l9 -14 10 14 -10 -7Z" fill="#695337" opacity=".28"/><path d="M366 142l9 -14 10 14 -10 -7Z" fill="#695337" opacity=".28"/><path d="M382 112l9 -14 10 14 -10 -7Z" fill="#695337" opacity=".28"/><path d="M398 122l9 -14 10 14 -10 -7Z" fill="#695337" opacity=".28"/><path d="M414 132l9 -14 10 14 -10 -7Z" fill="#695337" opacity=".28"/><path d="M430 142l9 -14 10 14 -10 -7Z" fill="#695337" opacity=".28"/>
+<path d="M170 58Q245 107 211 153T243 222Q305 241 346 226T422 250T512 228" stroke="#548f99" fill="none" stroke-width="5"/>
+<path d="M255 118L234 230 386 215 344 325 234 230 133 267" fill="none" stroke="#fff9dc" stroke-width="3"/>
+<path d="M-20 305Q135 208 186 310T380 358T530 282" stroke="#547c60" stroke-width="70" opacity=".13" fill="none"/></g>
+<g fill="#183936" font-family="Georgia,serif" text-anchor="middle" font-size="17"><circle cx="255" cy="118" r="5"/><text x="255" y="146">Север</text><circle cx="386" cy="215" r="5"/><text x="390" y="202">Долина</text><circle cx="234" cy="230" r="10" stroke="#fffbdf" stroke-width="3"/><text x="225" y="263" font-weight="bold" font-size="22">Лирен</text><circle cx="133" cy="267" r="4"/><text x="144" y="292">Озерск</text><circle cx="344" cy="325" r="4"/><text x="284" y="323">Порт</text></g>
+<g fill="#f3deb4" text-anchor="middle"><text x="465" y="39">С</text><path d="M465 46L474 84 465 75 456 84Z"/><text x="270" y="414" font-size="13" letter-spacing="4">РЕСПУБЛИКА ОРСЕНА</text></g></svg></div><div class="landing-grid"><div><strong>05</strong><span>статей договора</span></div><div><strong>03</strong><span>обязательных подписи</span></div><div><strong>06</strong><span>месяцев до проверки договора</span></div></div>
 </section>
 <section id="lobby" class="paper lobby" hidden></section>
 <div id="game" hidden>
