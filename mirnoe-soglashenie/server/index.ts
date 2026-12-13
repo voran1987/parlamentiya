@@ -1,7 +1,8 @@
 import {handle} from "./room.mjs";
-const url=(Deno.env.get("SUPABASE_URL")??"")+"/rest/v1/peace_conference_rooms";
-const key=Deno.env.get("SUPABASE_SERVICE_ROLE_KEY")??"";
-const dbHeaders={apikey:key,Authorization:"Bearer "+key,"Content-Type":"application/json"};
+import postgres from "npm:postgres@3.4.7";
+const sql = postgres(Deno.env.get("SUPABASE_DB_URL")!, {
+  prepare: false, max: 1, idle_timeout: 15, connect_timeout: 8
+});
 const cors={
  "Access-Control-Allow-Origin":"*",
  "Access-Control-Allow-Methods":"POST, OPTIONS",
@@ -9,20 +10,22 @@ const cors={
  "Content-Type":"application/json; charset=utf-8",
  "Cache-Control":"no-store"
 };
-async function db(query,method="GET",row,prefer){
- const response=await fetch(url+query,{method,headers:{...dbHeaders,...(prefer?{Prefer:prefer}:{})},
-   body:row===undefined?undefined:JSON.stringify(row),signal:AbortSignal.timeout(10000)});
- if(!response.ok){console.error("peace db",response.status,(await response.text()).slice(0,200));throw new Error("Сохранение недоступно.");}
- const result=await response.text();return result?JSON.parse(result):null;
-}
-const store={
- async load(id){const rows=await db("?id=eq."+encodeURIComponent(id)+"&select=*");return rows[0]??null;},
- async create(row){await db("?on_conflict=id","POST",row,"resolution=ignore-duplicates,return=minimal");},
- async save(row,revision){
-   const {id,created_at,host,invite,...updates}=row;
-   const result=await db("?id=eq."+encodeURIComponent(id)+"&revision=eq."+revision,"PATCH",updates,"return=representation");
-   return result.length===1;
- }
+const store = {
+  async load(id) {
+    const [row] = await sql`select * from public.peace_conference_rooms where id = ${id}`;
+    return row ?? null;
+  },
+  async create(row) {
+    await sql`insert into public.peace_conference_rooms (id, host, invite, teams, state)
+      values (${row.id}, ${row.host}, ${row.invite}, ${sql.json(row.teams)}, ${sql.json(row.state)})
+      on conflict (id) do nothing`;
+  },
+  async save(row, revision) {
+    const result = await sql`update public.peace_conference_rooms
+      set teams = ${sql.json(row.teams)}, state = ${sql.json(row.state)}, revision = ${row.revision}
+      where id = ${row.id} and revision = ${revision} returning id`;
+    return result.length === 1;
+  }
 };
 Deno.serve(async req=>{
  if(req.method==="OPTIONS")return new Response(null,{status:204,headers:cors});
