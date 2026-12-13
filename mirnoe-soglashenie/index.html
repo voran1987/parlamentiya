@@ -1,0 +1,60 @@
+<!doctype html>
+<html lang="ru">
+<head>
+<meta charset="UTF-8"><meta name="viewport" content="width=device-width, initial-scale=1">
+<meta name="theme-color" content="#f5f3ed">
+<title>Мирное соглашение · Переговорная симуляция</title>
+<link rel="stylesheet" href="style.css?v=peace1">
+<script defer src="../na-grani-voiny/qrcode.min.js"></script>
+<script defer src="app.js?v=peace1"></script>
+</head>
+<body>
+<header class="topbar">
+  <div class="topbrand"><div class="emblem" aria-hidden="true">✦</div><div><a href="./" class="brand">Мирное соглашение</a><p>Политическая конфликтология · Переговорная конференция</p></div></div>
+  <div class="topactions"><span id="network" role="status">Локальная версия</span><button class="quiet" id="invite" hidden>Подключение <span aria-hidden="true">▦</span></button></div>
+</header>
+<div id="toast" class="toast" role="status" hidden></div>
+<main>
+<section id="landing" class="landing">
+  <div class="eyebrow">Интерактивный семинар · 90 минут · 6 делегаций</div>
+  <h1>Прекратить войну.<br><em>Сохранить мир.</em></h1>
+  <p>Разработайте мирное соглашение, согласуйте устройство государства и проверьте, выдержит ли договор новый кризис.</p>
+  <button id="create" class="primary large">Создать переговорную комнату <span aria-hidden="true">↗</span></button>
+  <p class="tiny">Для преподавателя. Студенты подключаются по QR-коду без регистрации.</p>
+  <div class="landing-grid"><div><strong>05</strong><span>статей договора</span></div><div><strong>03</strong><span>обязательных подписи</span></div><div><strong>01</strong><span>непредвиденный кризис</span></div></div>
+</section>
+<section id="lobby" class="paper lobby" hidden></section>
+<div id="game" hidden>
+  <div class="gamebar"><div><span class="eyebrow" id="eyebrow">Мирная конференция</span><h1 id="gameTitle">Переговоры</h1><p id="gameSubtitle">Позиции сторон и проекты договора</p></div><div class="counter"><span>Время этапа</span><strong id="clock">—</strong><small>Переход вручную</small></div></div>
+  <div id="hostTop" hidden></div>
+  <nav class="tabs" aria-label="Разделы игры">
+    <button data-tab="conference" aria-pressed="true">Конференция</button>
+    <button data-tab="agreement" aria-pressed="false">Договор <span id="agreementCount" class="count">0/5</span></button>
+    <button data-tab="talks" aria-pressed="false">Переговоры <span id="unread" class="count" hidden>0</span></button>
+    <button data-tab="outcome" aria-pressed="false">Итоги</button>
+  </nav>
+  <div id="content-conference" class="tab-content">
+    <div class="stage-grid">
+      <section id="story" class="paper"></section>
+      <section id="teamProfile" class="paper"></section>
+    </div>
+    <section id="state" class="paper"></section>
+    <section id="crisis" class="paper" hidden></section>
+  </div>
+  <div id="content-agreement" class="tab-content" hidden>
+    <section class="section-title"><h2>Проект мирного договора</h2><p>Пять вопросов, которые необходимо решить до подписания. Голосуют только три политические делегации.</p></section>
+    <div id="proposalForm"></div>
+    <div id="articles" class="articles"></div>
+  </div>
+  <div id="content-talks" class="tab-content" hidden>
+    <section class="section-title"><h2>Прямые переговоры</h2><p>Обменивайтесь позициями и условиями. Сообщения видны только участникам переписки и ведущему.</p></section>
+    <div id="compose"></div><div id="messages" class="messages"></div>
+  </div>
+  <div id="content-outcome" class="tab-content" hidden>
+    <section id="results"></section>
+  </div>
+</div>
+</main>
+<footer>Учебная симуляция · Все государства и события вымышлены. Модель не воспроизводит историческое соглашение.</footer>
+<dialog id="modal"><div class="modal-head"><h2 id="modalTitle"></h2><form method="dialog"><button class="quiet" aria-label="Закрыть">Закрыть</button></form></div><div id="modalContent"></div></dialog>
+</body></html>
