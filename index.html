@@ -1,0 +1,69 @@
+<!doctype html>
+<html lang="ru">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <meta name="description" content="Итоговый командный квиз по основам российской государственности. Три раунда, 30 вопросов.">
+  <title>Брейн-ринг по ОРГ</title>
+  <link rel="stylesheet" href="style.css">
+  <script defer src="questions.js"></script>
+  <script defer src="game.js"></script>
+</head>
+<body>
+  <header class="top">
+    <div><p class="course">Основы российской государственности</p><h1>Брейн-ринг</h1></div>
+    <div class="top-actions"><button id="fullscreen" class="quiet" type="button">Во весь экран</button><button id="setup-open" class="quiet" type="button">Команды</button></div>
+  </header>
+  <main>
+    <nav id="rounds" class="rounds" aria-label="Раунды"></nav>
+    <div class="layout">
+      <section class="stage" aria-label="Текущий вопрос">
+        <div class="stage-top">
+          <div><p id="question-number" class="number"></p><p id="theme" class="theme"></p></div>
+          <div id="clock" class="clock" aria-label="Таймер"><span id="time">00:30</span><span id="time-label">на обсуждение</span></div>
+        </div>
+        <div class="progress" aria-hidden="true"><div id="progress"></div></div>
+        <div id="question-area">
+          <h2 id="prompt"></h2>
+          <div id="visual" hidden></div>
+          <div id="answer" class="answer" hidden><h3>Ответ</h3><p id="answer-text"></p><p id="criterion"></p></div>
+        </div>
+        <div class="stage-bottom">
+          <p id="status" role="status"></p>
+          <div class="controls">
+            <button type="button" class="quiet" id="prev">Назад</button>
+            <button type="button" class="quiet" id="timer">Старт таймера</button>
+            <button type="button" class="accent" id="reveal">Показать ответ</button>
+            <button type="button" class="quiet" id="next">Следующий</button>
+          </div>
+        </div>
+      </section>
+      <aside class="scoreboard" aria-labelledby="score-heading">
+        <div class="score-head"><h2 id="score-heading">Команды</h2><button class="text-btn" type="button" id="undo">Отменить баллы</button></div>
+        <div id="teams"></div>
+        <div id="buzz-panel" hidden>
+          <p class="buzz-title">Сигнал команды</p>
+          <button type="button" id="pass" class="quiet" disabled>Передать ответ</button>
+        </div>
+        <p id="round-rule" class="rule"></p>
+      </aside>
+    </div>
+  </main>
+  <dialog id="setup">
+    <form id="setup-form">
+      <h2>Команды</h2><p>Введите от двух до шести названий. В брейн-ринге клавиши 1–6 соответствуют порядку команд.</p>
+      <div id="team-inputs"></div>
+      <p class="form-error" id="setup-error" role="alert"></p>
+      <div class="controls"><button type="button" class="quiet" id="new-game">Новая игра</button><button type="button" class="quiet" id="setup-close">Закрыть</button><button class="accent" type="submit">Сохранить</button></div>
+    </form>
+  </dialog>
+  <footer>
+    <details><summary>Правила и материалы</summary>
+      <p>В разминке и визуальном раунде ведущий оценивает ответы всех команд. В брейн-ринге сигнал даёт одной команде право ответить. При ошибке ведущий передаёт право следующей команде. После верного ответа откройте разбор и начислите баллы.</p>
+      <p>Клавиши 1–6 фиксируют сигнал, если открыто окно ответов и курсор находится вне полей ввода. Ход игры сохраняется в этом браузере.</p>
+      <p><a href="https://lib.herzen.spb.ru/media/knigoobespechennost/osnovy-rossiyskoy-gosudarstvennosti-kharichev-polosin_2024.pdf">Учебное пособие Харичева, Полосина и Селезнёвой</a> · <a href="https://www.minjust.gov.ru/ru/documents/8011/">Конституция России</a> · <a href="https://www.kremlin.ru/acts/bank/50542">Указ № 309</a></p>
+      <p>Фотографии: <a href="https://commons.wikimedia.org/wiki/File:Обложка_Конституции_РСФСР_1918_года.jpg">обложка Конституции РСФСР, George Shuklin, общественное достояние</a> · <a href="https://commons.wikimedia.org/wiki/File:Дом_правительства_РФ.jpg">Дом Правительства, Иван Крылов, CC BY-SA 4.0</a>.</p>
+    </details>
+  </footer>
+</body>
+</html>
