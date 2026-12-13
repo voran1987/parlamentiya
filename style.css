@@ -61,6 +61,7 @@ h1 { font-size: clamp(2.4rem, 5vw, 4.65rem); line-height: 1; letter-spacing: -.0
 #prompt { font-size: clamp(1.6rem, 3.2vw, 3rem); max-width: 32ch; line-height: 1.13; letter-spacing: -.025em; }
 #visual { margin: 1.15rem 0; padding: .8rem; background: var(--inner); border-radius: .55rem; }
 #visual img { display: block; max-width: 100%; width: auto; height: auto; max-height: 340px; margin: auto; object-fit: contain; }
+#visual .warmup-photo { max-height: min(250px, 42vh); }
 .visual-caption, .visual-extra { color: var(--muted); margin: .2rem 0 .65rem; font-size: .92rem; }
 .visual-extra { margin: .65rem 0 .17rem; }
 .sequence { display: flex; flex-wrap: wrap; gap: .4rem; }

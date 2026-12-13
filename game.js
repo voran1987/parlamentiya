@@ -77,7 +77,8 @@ function renderVisual(data) {
   slot.hidden = !data;
   if (!data) return;
   if (data.type === "photo") {
-    const img = element("img");
+    const img = element("img", "", state.round === 0 ? "warmup-photo" : "");
+    img.decoding = "async";
     img.src = data.src;
     img.alt = data.alt;
     slot.append(img);
@@ -262,7 +263,7 @@ function render() {
     renderVisual(null);
   } else {
     $("prompt").textContent = q.prompt;
-    renderVisual(q.visual);
+    renderVisual(state.revealed && q.answerVisual ? q.answerVisual : q.visual);
   }
   $("answer").hidden = !state.revealed || state.finished;
   $("answer-text").textContent = q.answer;

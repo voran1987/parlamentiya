@@ -1,0 +1,27 @@
+Изображения для раунда «Разминка»
+
+Изображения уменьшены и сохранены в JPEG.
+
+warmup-coast.jpg — Hugo.arg. общественное достояние
+https://commons.wikimedia.org/wiki/File:Mirties_sl%C4%97nis_nuo_Parnid%C5%BEio_kopos.JPG
+
+warmup-mountains.jpg — Иван Антонов. общественное достояние
+https://commons.wikimedia.org/wiki/File:TAGANAY_KAMENNAYA_REKA.JPG
+
+warmup-bolgar.jpg — kremlin.ru / Алексей Никольский. CC BY 4.0, https://creativecommons.org/licenses/by/4.0/
+https://commons.wikimedia.org/wiki/File:Bolgar_mosque.jpeg
+
+warmup-novgorod.jpg — Ludvig14. CC BY-SA 3.0, https://creativecommons.org/licenses/by-sa/3.0/
+https://commons.wikimedia.org/wiki/File:VNovogorod_Detinets_VN13.jpg
+
+warmup-family.jpg — автор неизвестен. общественное достояние
+https://commons.wikimedia.org/wiki/File:Juho_kusti_paasikivi_family_1906.jpg
+
+warmup-generations.jpg — Георгиос Яковидис. общественное достояние
+https://commons.wikimedia.org/wiki/File:The_Favorite_by_Georgios_Iakovidis.jpg
+
+warmup-court.jpg — Ninara. CC BY 2.0, https://creativecommons.org/licenses/by/2.0/
+https://commons.wikimedia.org/wiki/File:Saint_Petersburg%2C_Russia_%2840480448912%29.jpg
+
+warmup-rail.jpg — Sorovas. CC BY-SA 3.0, https://creativecommons.org/licenses/by-sa/3.0/
+https://commons.wikimedia.org/wiki/File:VL_85-022_container_train.jpg
