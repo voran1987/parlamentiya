@@ -17,7 +17,8 @@ export async function handle(store,p,now=Date.now()){
  if(!p||!uuid(p.room))throw fail("Некорректная ссылка комнаты.");
  if(p.action==="lobby"||p.action==="board"){
    const row=await store.load(p.room);
-   if(!row||!keyFormat(p.invite)||row.invite!==p.invite)throw fail("Неверная ссылка для подключения.",403);
+   const teamLink=p.action==="lobby"&&isTeam(p.team)&&row?.teams.invites[p.team]===p.invite;
+   if(!row||!keyFormat(p.invite)||!teamLink&&row.invite!==p.invite)throw fail("Неверная ссылка для подключения.",403);
    if(p.action==="board")return {...visible(row.state,"board"),revision:row.revision};
    return {delegates:delegates.map(d=>({name:d.name,public:d.public})),
      taken:[...new Set(Object.values(row.teams.members).map(m=>m.role))],
