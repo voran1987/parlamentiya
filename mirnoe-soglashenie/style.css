@@ -41,3 +41,33 @@ body{background-color:#ece9dd;background-image:linear-gradient(100deg,#eee9db99,
 #orsena .atlas{background:#173f40;border-radius:10px;max-width:490px;margin:12px auto}
 #orsena p{overflow-wrap:anywhere}
 @media(max-width:820px){#landing{display:block}#landing .atlas{max-width:490px;margin:auto}#landing h1{font-size:clamp(43px,11vw,70px)}.landing-grid{gap:8px}.gamebar{padding:1rem}}
+
+#geo{margin-bottom:14px;min-width:0}
+.geo-tabs,.key{display:flex;flex-wrap:wrap;gap:6px;align-items:center;margin-bottom:12px}
+#geo button{margin:0;font-size:.88rem}
+#geo button[aria-pressed=true]{background:#194743;color:white}
+.geo-layout,.plots,.geo-stats{display:grid;gap:14px;grid-template-columns:minmax(0,1.8fr) minmax(250px,1fr)}
+.plots{grid-template-columns:1fr}
+.plots figure{margin:0;background:radial-gradient(ellipse,#36645b,#102f32);border-radius:11px;overflow:hidden}
+.plots figcaption{color:#f1d8ac;text-align:center;padding:12px 0 0;font-weight:700}
+.plots svg{display:block;width:100%;max-height:430px}
+.plots polygon[data-town]{cursor:pointer}
+.plots polygon[data-town]:hover,.plots polygon[data-town]:focus{filter:brightness(1.15)}
+.key{margin-top:10px;font-size:.82rem;gap:6px 15px}
+.key strong{width:100%}
+.key i{display:inline-block;width:11px;height:11px;border-radius:3px;margin-right:5px}
+#geo aside{font-size:.92rem}
+#geo select{width:100%;font-size:1.15rem;font-weight:bold;margin-bottom:10px}
+.geo-stats,.compare .plots{grid-template-columns:repeat(2,minmax(0,1fr))}
+.geo-stats{gap:6px;margin:12px 0}
+.geo-stats div{background:#f2efe5;padding:9px;font-size:.81rem;border-radius:6px}
+.geo-stats b{display:block;font-size:1.08rem}
+.shares{display:flex;height:10px;border-radius:6px;overflow:hidden;margin:12px 0}
+.geo-layout.compare{grid-template-columns:1fr}
+#geo summary{cursor:pointer;color:var(--green);font-weight:bold;margin-top:12px}
+@media(max-width:740px){.geo-layout,.compare .plots{grid-template-columns:minmax(0,1fr)}#geo{padding:10px}#geo button{padding:7px}.plots text{font-size:21px}}
+
+#geo select{padding:9px;border:1px solid #aebfb7;border-radius:6px;background:#fffefa;color:#193e37}
+#landing .cover-note{color:#f3d9ac;text-align:center;font-size:.86rem;min-height:3em}
+#landing polygon{cursor:pointer}
+#landing polygon:hover,#landing polygon[aria-pressed=true]{filter:brightness(1.15);stroke:#fff;stroke-width:4}

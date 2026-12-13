@@ -192,7 +192,7 @@ async function initialize(){
     const action=button.dataset.act;
     const text=action==='publish'&&state.role===3?prompt('Сформулируйте единый компромисс (10–400 знаков)'):'';
     if(text===null||action==='sign'&&!confirm('Подписать пакет от имени делегации? Отозвать подпись нельзя.'))return;
-    await mutate(action,{index:Number(button.dataset.i),text});return;
+    await mutate(action,{index:Number(button.dataset.i),site:Atlas.site(),text});return;
   }
   if(button.dataset.tab){selectedTab=button.dataset.tab;displayTab();return;}
   if(button.dataset.links!==undefined||button.id==='invite'){inviteModal();return;}
@@ -255,8 +255,7 @@ function renderOrsena(s){
    lastRound=n;
  }
  if(!$('orsena'))$('content-conference').insertAdjacentHTML('afterbegin','<div id="orsena"></div>');
- const map=document.querySelector('.atlas');
- const box=$('orsena'), open=box.querySelector('details')?.open??n===0;
+ const box=$('orsena');
  const action=(a,label,i=0,on=false)=>'<button data-act="'+a+'" data-i="'+i+'" class="'+(on?'chosen':'')+'">'+esc(label)+'</button>';
  const card=(title,body)=>'<section class="paper"><h2>'+esc(title)+'</h2>'+body+'</section>';
  const names=v=>s.delegates.filter((_,i)=>v[i]).map(d=>esc(d.short)).join(', ')||'пока никто';
@@ -274,9 +273,12 @@ function renderOrsena(s){
  if(s.package||r===3&&n>0&&n<5)html+=card('Предложение посредников',s.package?esc(s.package):action('publish','Внести компромисс один раз'));
  if(s.report||r===4&&n===3)html+=card('Заключение миссии',s.report?'Данных для установления ответственности недостаточно. Требуется независимая проверка.':action('publish','Опубликовать заключение о нехватке данных'));
  const editable=r===5&&n>0&&n<5;
- html+=card('Фонд восстановления · '+spent+' из 100',editable?'<p>Выберите проекты. Повторное нажатие снимает финансирование.</p>'+s.projects.map(([name,cost],i)=>action('fund',(s.funds.includes(i)?'✓ ':'')+name+' · '+cost,i,s.funds.includes(i))).join(''):s.funds.map(i=>s.projects[i].join(' · ')).join(', ')||'Финансирование пока не выделено.');
- box.innerHTML=html+'<section class="paper"><details '+(open?'open':'')+'><summary>Карта Орсены и позиции регионов</summary><div id="regionMap"></div><p>Север (охра) контролирует автономная администрация. Лирен и Озерск (зелёный) подчиняются центру. В Долине (песочный) живут все три общины. Из 124 тысяч жителей осталось 76 тысяч. Порт связывает регионы, но спор о таможенных доходах блокирует восстановление дорог.</p></details></section>';
- if(map)$('regionMap').append(map);
+ const title=i=>s.projects[i].join(' · ')+(Atlas.town(s.sites?.[i])?' · '+Atlas.town(s.sites[i]):'');
+ const fund=card('Фонд восстановления · '+spent+' из 100',editable?
+   (s.sites?'<p>Новые проекты получит муниципалитет <b id="fundTown"></b>. Выберите его на карте. Чтобы перенести проект, снимите его и назначьте заново.</p>':'')+
+   s.projects.map((p,i)=>action('fund',(s.funds.includes(i)?'Снять · ':'')+title(i),i,s.funds.includes(i))).join(''):
+   s.funds.map(title).join(', ')||'Финансирование пока не выделено.');
+ box.innerHTML=editable?fund+html:html+fund;
  if(n<7){
   $('results').innerHTML=card('Итоги откроются после проверки договора','Согласовано статей — '+x.complete+' из 5. Обсудите, как проверить исполнение каждой статьи.');
  }else{
@@ -284,4 +286,5 @@ function renderOrsena(s){
    card('Выполнение целей делегаций',x.goals.map((v,i)=>'<p>'+esc(s.delegates[i].name)+' — '+v+'%<br><small>'+['Подписи, общая власть, внешнее наблюдение, ограничение автономии','Широкая автономия, региональные полномочия, перемирие, подписи','Представительство, права жителей, суды, возвращение семей','Четыре статьи, подписи, компромисс, первый протокол','Перемирие, контроль, заключение, три голоса за проверку','Права жителей, жильё, дороги, возвращение семей'][i]+'</small></p>').join('')+'<p>Каждая выполненная из четырёх модельных целей даёт 25%. Чьи интересы удалось защитить ценой уступок других сторон?</p>')+
    card('Обсуждение',(!x.signed?'Какая уступка позволила бы собрать три подписи?':!s.funds.includes(3)?'Кто будет рассматривать имущественные споры без финансирования судов?':'Что произойдёт при прекращении внешнего надзора?')+' Сравните с Дейтонским соглашением 1995 года. Как связаны устройство власти (приложение 4) и право беженцев на возвращение (приложение 7)?'));
  }
+ Atlas.mount(s);
 }

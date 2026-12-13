@@ -38,7 +38,7 @@ const clean=(value,min,max,label)=>{const s=typeof value==="string"?value.trim()
 const articleFor=id=>{const s=sections.find(x=>x.id===id);if(!s)throw fail("Неизвестная статья договора.");return s;};
 const choices=[{id:"month",label:"В течение месяца"},{id:"quarter",label:"В течение трёх месяцев"},{id:"half",label:"В течение полугода"}];
 export const deadlines=choices;
-export function initial(){return {version:2,funds:[],signatures:{},support:[{},{}],stage:0,openedAt:null,phase:"lobby",lastTransition:Date.now(),proposals:[],messages:[],crisis:{},events:[],receipts:{}};}
+export function initial(){return {version:2,sites:{},funds:[],signatures:{},support:[{},{}],stage:0,openedAt:null,phase:"lobby",lastTransition:Date.now(),proposals:[],messages:[],crisis:{},events:[],receipts:{}};}
 export function adopted(s,id){return s.proposals.find(p=>p.article===id&&p.status==="adopted")??null;}
 export function draftList(s,id){return s.proposals.filter(p=>p.article===id);}
 export function compute(s) {
@@ -149,7 +149,7 @@ export function visible(s,role){
  
  return {
   version:s.version,stage:s.stage,phase:s.phase,openedAt:s.openedAt,
-  stages:modern?agenda:stages,...(modern?{projects,funds:s.funds,signatures:s.signatures,package:s.package,report:s.report}:{}),delegates:delegates.map((d,i)=>({name:d.name,short:d.short,color:d.color,public:d.public,target:d.target,...((host||role===i)?{private:d.private+(modern?" "+instructions[i]:""),voice:d.voice}:{})})),
+  stages:modern?agenda:stages,...(modern?{projects,sites:s.sites,funds:s.funds,signatures:s.signatures,package:s.package,report:s.report}:{}),delegates:delegates.map((d,i)=>({name:d.name,short:d.short,color:d.color,public:d.public,target:d.target,...((host||role===i)?{private:d.private+(modern?" "+instructions[i]:""),voice:d.voice}:{})})),
   sections,deadlines,crisisOptions,proposals:safe,
   messages:host?s.messages:team?s.messages.filter(m=>m.from===role||m.to===role):[],
   crisis:crisisPublic?s.crisis:team?{[role]:s.crisis[role]}:{},
@@ -183,6 +183,11 @@ function orsena(s,r,p){
    if(r!==5||s.stage<1||s.stage>4||!Number.isInteger(i)||!projects[i]) throw fail("Распределение средств недоступно.",403);
    const next=s.funds.includes(i)?s.funds.filter(j=>j!==i):[...s.funds,i];
    if(next.reduce((a,j)=>a+projects[j][1],0)>100)throw fail("Бюджет исчерпан. Снимите другое обязательство.");
+   if(s.sites){
+     if(!Number.isInteger(p.site)||p.site<0||p.site>8)throw fail("Выберите муниципалитет на карте.");
+     if(next.includes(i))s.sites[i]=p.site;
+     else delete s.sites[i];
+   }
    s.funds=next;
  }else if(p.action==="publish"){
    if(r===3&&s.stage>=1&&s.stage<=4&&!s.package)s.package=clean(p.text,10,400,"Компромисс");
@@ -202,10 +207,11 @@ function assessment(s,base){
  const power=opt("power"),auto=opt("autonomy"),rights=opt("return"),control=opt("implementation"),security=opt("ceasefire");
  const signed=Object.keys(s.signatures).length===3;
  const has=i=>s.funds.includes(i);
+ const inValley=i=>has(i)&&(!s.sites||s.sites[i]===5);
  const external=control==="international"||security==="international";
  const cases=signed?[
  [auto==="broad"?"Север отказался перечислять налоги в общий бюджет.":power==="rotation"?"Смена председателя остановила утверждение бюджета.":"Муниципалитеты оспорили распределение мест в столице.","Создать согласительный совет с равным представительством общин. Решения займут больше времени.",3],
- [!rights?"Семьи в Долине не получили права на возвращение.":rights==="choice"&&!has(6)?"Обещанные компенсации остались без финансирования.":has(0)?"На восстановленные дома претендуют сразу две семьи.":"В Долине семьи ждут жилья в переполненных общежитиях.","Ввести реестр заявлений и апелляцию. До проверки спорные вселения откладываются.",5]
+ [!rights?"Семьи в Долине не получили права на возвращение.":rights==="choice"&&!inValley(6)?"Обещанные компенсации в Долине остались без финансирования.":inValley(0)?"На восстановленные дома претендуют сразу две семьи.":"В Долине семьи ждут жилья в переполненных общежитиях.","Ввести реестр заявлений и апелляцию. До проверки спорные вселения откладываются.",5]
  ]:[
  ["Без общего договора муниципалитеты перестали обмениваться сведениями.","Установить временный порядок обмена информацией под наблюдением миссии.",4],
  ["Доноры заморозили программу восстановления.","Выделить гуманитарную помощь через независимую комиссию без признания статуса территорий.",5]
@@ -214,7 +220,7 @@ function assessment(s,base){
  const points=(...xs)=>Math.round(xs.filter(Boolean).length*100/xs.length);
  const institutions=points(power,auto,auto!=="broad"&&auto,has(4),protocols[0].passed);
  const trust=points(base.verifications>=3,!base.accusations,has(5),s.report,protocols[1].passed);
- const recovery=points(has(0),has(1),has(2),rights==="choice"?has(6):has(3));
+ const recovery=points(has(0),has(1),has(2),rights==="choice"?inValley(6):has(3));
  const autonomyScore=points(auto==="broad",auto==="shared"||auto==="broad",security,signed);
  const goals=[points(signed,power,security==="international",auto&&auto!=="broad"),autonomyScore,points(power,rights,has(3),has(1)),points(base.complete>=4,signed,s.package,protocols[0].passed),points(security,control,s.report,base.verifications>=3),points(rights,has(0),has(2),has(1))];
  const score=Math.round((base.security+institutions+trust+recovery+base.enforcement+base.rights)/6);
