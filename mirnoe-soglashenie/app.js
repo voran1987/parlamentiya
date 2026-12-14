@@ -30,6 +30,7 @@ async function request(payload){
 function busyEditor(){const a=document.activeElement;return a&&(/TEXTAREA|INPUT|SELECT/.test(a.tagName))&&a.closest('form');}
 function updateAddress(newMode,newToken,newInvite,teamIndex){mode=newMode;token=newToken||'';invite=newInvite||'';const q=new URLSearchParams({room,role:mode});if(token)q.set('token',token);if(invite)q.set('invite',invite);if(teamIndex!==undefined)q.set('team',String(teamIndex));history.replaceState(null,'','?'+q.toString());}
 function renderReceived(s,force=true){
+ if(state&&s.revision<state.revision)return;
  $('network').textContent='Подключено';
  if(s.waiting){showWaiting(s.waiting);return;}
  const old=state?.revision;state=s;
@@ -38,17 +39,42 @@ function renderReceived(s,force=true){
  else if(old!==s.revision){deferred=true;updateBadges(s);}
 }
 async function mutate(action,extra={},success='Изменения сохранены.'){
- if(busy)return false;busy=true;
- const id=randomId();const payload={action,token,request:id,...extra};
+ if(busy){toast('Предыдущее действие ещё выполняется. Повторите отправку.',true);return false;}busy=true;
+ const editor=action==='propose'?$('proposalFormData'):action==='message'?$('messageForm'):null;
+ const data=editor&&JSON.stringify(extra);
+ const id=editor&&editor.lastData===data?editor.requestId:randomId();
+ if(editor){
+   editor.lastData=data;editor.requestId=id;
+   saveEditor(editor);
+   editor.querySelectorAll('input,textarea,select,button').forEach(el=>el.disabled=true);
+   editor.querySelector('output').textContent='Отправляем…';
+ }
+ const payload={action,token,request:id,...extra};
  try{
   let res;
   for(let n=0;n<2;n++){
    try{res=await request(payload);break;}catch(e){if(n||e.http&&e.http!==503)throw e;}
   }
+  if(editor){
+    const records=action==='propose'?res.proposals:res.messages;
+    if(!records?.some(item=>item.id===id))throw new Error('Сервер не подтвердил публикацию. Повторите отправку.');
+    try{sessionStorage.removeItem(editor.dataset.key)}catch{}
+    editor.parentElement.innerHTML='';
+  }
   renderReceived(res,true);
+  if(action==='propose'){
+    selectedTab='agreement';displayTab();
+    document.querySelector('[data-project="'+id+'"]')?.scrollIntoView({block:'center'});
+  }
   toast(success);
   return true;
- }catch(e){toast(e.message,true);return false;}finally{busy=false;}
+ }catch(e){
+   if(editor)editor.querySelector('output').textContent='Отправка не подтверждена. '+e.message+' Текст сохранён в форме.';
+   toast(e.message,true);return false;
+ }finally{
+   if(editor)editor.querySelectorAll('input,textarea,select,button').forEach(el=>el.disabled=false);
+   busy=false;
+ }
 }
 async function create(){
  if(busy)return;
@@ -129,11 +155,50 @@ function draftCard(s,p){
  const votes=[0,1,2].map(i=>'<span class="vote '+(p.votes[i]==='yes'?'yes':p.votes[i]==='no'?'no':'')+'">'+esc(s.delegates[i].short)+': '+(p.votes[i]==='yes'?'За':p.votes[i]==='no'?'Против':'Не голосовали')+'</span>').join('');
  const canVote=team()&&s.role<3&&p.status==='voting'&&[1,2,4].includes(s.stage);
  const canEdit=team()&&s.role===p.author&&p.status==='voting'&&[1,2,4].includes(s.stage);
- return '<div class="draft"><div>'+chip(stateText[p.status]||p.status,p.status==='adopted'?'':p.status==='voting'?'amber':'red')+'<span class="caption">Редакция '+p.revision+' · '+esc(roleName(s,p.author))+' · '+fmt(p.createdAt)+'</span></div><h4>'+esc(variant?.label??p.option)+'</h4><p class="body">'+esc(p.body)+'</p><p class="term-data"><b>Ответственный:</b> '+esc(p.responsible)+' · <b>Срок:</b> '+esc(s.deadlines.find(x=>x.id===p.deadline)?.label??p.deadline)+'</p><div class="votes">'+votes+'</div>'+(canVote||canEdit?'<div class="action-row">'+(canVote?'<button data-vote="yes" data-id="'+esc(p.id)+'" class="primary">Подписать</button><button data-vote="no" data-id="'+esc(p.id)+'">Возразить</button>':'')+(canEdit?'<button data-edit="'+esc(p.id)+'">Изменить проект</button><button data-withdraw="'+esc(p.id)+'" class="danger">Отозвать</button>':'')+'</div>':'')+'</div>';
+ return '<div class="draft" data-project="'+esc(p.id)+'"><div>'+chip(stateText[p.status]||p.status,p.status==='adopted'?'':p.status==='voting'?'amber':'red')+'<span class="caption">Редакция '+p.revision+' · '+esc(roleName(s,p.author))+' · '+fmt(p.createdAt)+'</span></div><h4>'+esc(variant?.label??p.option)+'</h4><p class="body">'+esc(p.body)+'</p><p class="term-data"><b>Ответственный:</b> '+esc(p.responsible)+' · <b>Срок:</b> '+esc(s.deadlines.find(x=>x.id===p.deadline)?.label??p.deadline)+'</p><div class="votes">'+votes+'</div>'+(canVote||canEdit?'<div class="action-row">'+(canVote?'<button data-vote="yes" data-id="'+esc(p.id)+'" class="primary">Подписать</button><button data-vote="no" data-id="'+esc(p.id)+'">Возразить</button>':'')+(canEdit?'<button data-edit="'+esc(p.id)+'">Изменить проект</button><button data-withdraw="'+esc(p.id)+'" class="danger">Отозвать</button>':'')+'</div>':'')+'</div>';
+}
+function saveEditor(form){
+ try{sessionStorage.setItem(form.dataset.key,JSON.stringify({values:Object.fromEntries(new FormData(form)),lastData:form.lastData,requestId:form.requestId}))}catch{}
+}
+function mountEditor(container,s,html){
+ const target=$(container);
+ const key=['peaceDraft',room,s.role,container,container==='compose'?'chat':s.stage].join(':');
+ const current=target.querySelector('form');
+ if(current?.dataset.key===key){
+   if(container==='compose'&&!busy)current.querySelector('button').disabled=!s.stage||s.phase==='finished';
+   return;
+ }
+ target.innerHTML=html();
+ const form=target.querySelector('form');
+ form.dataset.key=key;
+ form.insertAdjacentHTML('beforeend','<output role="status" style="display:block;margin-top:8px;font-weight:600"></output>');
+ const status=form.querySelector('output');
+ let saved;
+ try{saved=JSON.parse(sessionStorage.getItem(key))}catch{}
+ if(saved?.values){
+   const {values,lastData,requestId}=saved;
+   if(requestId&&(container==='compose'?s.messages:s.proposals).some(p=>p.id===requestId)){
+     try{sessionStorage.removeItem(key)}catch{}
+     status.textContent='Сервер подтвердил отправку.';
+   }else{
+     for(const [name,value] of Object.entries(values)){
+       const el=form.elements.namedItem(name);
+       if(!el)continue;
+       el.value=value;
+       if(name==='article')el.dispatchEvent(new Event('change',{bubbles:true}));
+     }
+     form.lastData=lastData;form.requestId=requestId;
+     status.textContent='Черновик восстановлен. Проверьте текст перед отправкой.';
+   }
+ }
+ const remember=()=>{status.textContent='';saveEditor(form)};
+ form.addEventListener('input',remember);
+ form.addEventListener('change',()=>queueMicrotask(remember));
 }
 function renderAgreement(s){
  const actionable=team()&&[1,2,4].includes(s.stage);
- $('proposalForm').innerHTML=actionable?proposalForm(s):'<p class="muted">Сейчас проекты статей не принимаются. Следующий этап открывает преподаватель.</p>';
+ if(actionable)mountEditor('proposalForm',s,()=>proposalForm(s));
+ else $('proposalForm').innerHTML='<p class="muted">Сейчас проекты статей не принимаются. Следующий этап открывает преподаватель.</p>';
  $('articles').innerHTML=s.sections.map(sec=>{
   const items=s.proposals.filter(p=>p.article===sec.id),adopted=items.find(p=>p.status==='adopted');
   const status=adopted?'<span class="article-status adopted">✓ Согласовано</span>':items.some(p=>p.status==='voting')?'<span class="article-status pending">Голосование</span>':'<span class="article-status">Не согласовано</span>';
@@ -150,7 +215,7 @@ function formFields(s,proposal){
 function proposalForm(s){return '<section class="paper"><div class="eyebrow">Предложение делегации</div><h2>Внести проект статьи</h2><p class="muted section-gap">Любая делегация может внести текст, но утвердить его должны правительство, автономия и третья община. Уточните и процедуру, и сроки.</p><form id="proposalFormData" class="section-gap">'+formFields(s,null)+'<p class="hint">Исполнение не оценивается по свободному тексту автоматически. В конце обсуждения преподаватель проверяет реалистичность условий.</p><button type="submit" class="primary section-gap">Передать проект на голосование</button></form></section>';}
 function renderTalks(s){
  if(team()){
-  $('compose').innerHTML='<section class="paper"><div class="eyebrow">Закрытая переписка</div><h2>Сообщение другой делегации</h2><form id="messageForm" class="section-gap"><div class="field"><label>Получатель</label><select name="to" required>'+s.delegates.map((d,i)=>i===s.role?'':'<option value="'+i+'">'+esc(d.short)+'</option>').join('')+'</select></div><div class="field form-row"><label>Позиция, предложение или уточнение</label><textarea name="text" minlength="5" maxlength="500" required placeholder="Наша делегация готова поддержать проект при условии..."></textarea></div><button type="submit" class="primary" '+((s.stage===0||s.phase==="finished")?'disabled':'')+'>Отправить сообщение</button></form></section>';
+  mountEditor('compose',s,()=>'<section class="paper"><div class="eyebrow">Закрытая переписка</div><h2>Сообщение другой делегации</h2><form id="messageForm" class="section-gap"><div class="field"><label>Получатель</label><select name="to" required>'+s.delegates.map((d,i)=>i===s.role?'':'<option value="'+i+'">'+esc(d.short)+'</option>').join('')+'</select></div><div class="field form-row"><label>Позиция, предложение или уточнение</label><textarea name="text" minlength="5" maxlength="500" required placeholder="Наша делегация готова поддержать проект при условии..."></textarea></div><button type="submit" class="primary" '+((s.stage===0||s.phase==="finished")?'disabled':'')+'>Отправить сообщение</button></form></section>');
  }else $('compose').innerHTML='<p class="muted">Переписка делегаций. Общий экран не получает закрытые сообщения.</p>';
  $('messages').innerHTML=s.messages.length?[...s.messages].reverse().map(m=>'<div class="message '+(m.to===s.role&&!m.read?'unread':'')+'"><div class="message-head">'+esc(roleName(s,m.from))+' → '+esc(roleName(s,m.to))+' <small>Этап '+m.stage+' · '+fmt(m.at)+'</small></div><p>'+esc(m.text)+'</p>'+(m.to===s.role&&!m.read?'<div class="action-row"><button data-read="'+esc(m.id)+'">Отметить прочитанным</button></div>':'')+'</div>').join(''):'<p class="muted">Сообщений пока нет. Переговоры начинаются с первого обращения.</p>';
 }
