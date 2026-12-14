@@ -378,7 +378,7 @@ function roundPanel(s){
        else if(i===5&&modern)label='Проектов фонда · '+s.funds.length;
        else if(i===3&&s.package)label='Компромисс внесён';
        else label=projects?'Внесли проект':i<3?'Нет открытых голосований':'Могут внести проект';
-     }else if(n===3)label=i===4&&s.report?'Заключение готово':'Ответ скрыт';
+     }else if(n===3)label=(Object.hasOwn(s.crisis,i)?'Ответ получен':'Ждём ответ')+(i===4&&s.report?' · Заключение готово':'');
      else if(n===5&&modern)label=i>2?'Наблюдают':s.signatures[i]?'Подписали':s.result.complete?'Ждём подпись':'Нет статей';
      else if(n>=6&&modern)label='Поддержано протоколов · '+s.result.protocols.filter(p=>p.votes[i]).length;
      return '<tr><th scope="row">'+esc(d.short)+'</th><td>'+s.connections[i]+'</td><td>'+projects+'</td><td>'+(i<3?yes+' / '+(voted.length-yes):'—')+'</td><td class="'+(urgent?'attention':'')+'">'+label+'</td></tr>';

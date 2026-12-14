@@ -152,7 +152,9 @@ export function visible(s,role){
   stages:modern?agenda:stages,...(modern?{projects,sites:s.sites,funds:s.funds,signatures:s.signatures,package:s.package,report:s.report}:{}),delegates:delegates.map((d,i)=>({name:d.name,short:d.short,color:d.color,public:d.public,target:d.target,...((host||role===i)?{private:d.private+(modern?" "+instructions[i]:""),voice:d.voice}:{})})),
   sections,deadlines,crisisOptions,proposals:safe,
   messages:host?s.messages:team?s.messages.filter(m=>m.from===role||m.to===role):[],
-  crisis:crisisPublic?s.crisis:team?{[role]:s.crisis[role]}:{},
+  // Preserve the count for clients already open, without disclosing choices.
+  crisis:crisisPublic?s.crisis:team?{[role]:s.crisis[role]}:
+    s.stage===3?Object.fromEntries(Object.keys(s.crisis).map((id,i)=>[host?id:'received'+i,null])):{},
   events:s.events.slice(-40),result:result,role,
   secrets:host?delegates.map(d=>d.private):undefined
  };
