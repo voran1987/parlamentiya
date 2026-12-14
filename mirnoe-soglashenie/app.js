@@ -129,7 +129,7 @@ function renderTeacher(s){
  const el=$('hostTop');el.hidden=!host();if(!host())return;
  const pending=(s.pending||[]).map(p=>'<div class="application"><p><b>'+esc(p.name)+'</b> · '+esc(roleName(s,p.role))+'</p><div class="action-row"><button data-approval="approve" data-member="'+esc(p.id)+'">Принять</button><button data-approval="reject" data-member="'+esc(p.id)+'">Отклонить</button></div></div>').join('');
  const nextLabel=s.version===2&&s.stage<7?'Далее · '+s.stages[s.stage+1].name:s.stage===0?'Начать переговоры':s.stage===4?'Завершить конференцию':s.phase==='finished'?'Игра завершена':'Открыть следующий этап';
- el.innerHTML='<section class="paper"><div class="host-actions"><div><strong>Кабинет ведущего</strong><p class="muted">Подключено: '+s.connections.reduce((a,b)=>a+b,0)+' устройств. Команд: '+s.connections.filter(Boolean).length+' из 6.</p></div><div class="inline"><button data-links>QR и ссылки</button><button data-public class="quiet">Общий экран</button><button class="primary" data-next '+(s.phase==='finished'?'disabled':'')+'>'+esc(nextLabel)+'</button></div></div>'+(pending?'<div class="applications"><p class="muted">Заявки ожидают подтверждения</p>'+pending+'</div>':'')+'</section>';
+ el.innerHTML='<section class="paper"><div class="host-actions"><div><strong>Кабинет ведущего</strong><p class="muted">Подключено: '+s.connections.reduce((a,b)=>a+b,0)+' устройств. Команд: '+s.connections.filter(Boolean).length+' из 6.</p></div><div class="inline"><button data-links>QR и ссылки</button><button data-public class="quiet">Общий экран</button>'+(s.version===2&&s.stage===5?'<button class="danger" data-reopen>Вернуться к голосованию · этап 4</button>':'')+'<button class="primary" data-next '+(s.phase==='finished'?'disabled':'')+'>'+esc(nextLabel)+'</button></div></div>'+(pending?'<div class="applications"><p class="muted">Заявки ожидают подтверждения</p>'+pending+'</div>':'')+'</section>';
 }
 function renderConference(s){
  $('story').innerHTML='<div class="eyebrow">Переговорная повестка</div><h2>'+esc(s.stages[s.stage].name)+'</h2><p class="brief-p">'+esc(s.stages[s.stage].brief)+'</p>'+(s.stage===3?'<p class="warning section-gap"><b>Информация не подтверждена.</b> Взрыв на дороге вызвал взаимные обвинения. Миссия безопасности не установила исполнителя. Проверьте факты прежде, чем принимать меры.</p>':'')+
@@ -265,6 +265,12 @@ async function initialize(){
   if(button.dataset.links!==undefined||button.id==='invite'){inviteModal();return;}
   if(button.dataset.secrets!==undefined){secretModal(state);return;}
   if(button.dataset.public!==undefined){window.open(urlFor('board',state.joinInvite),'_blank','noopener');return;}
+  if(button.hasAttribute('data-reopen')){
+   const fromTime=state.openedAt;
+   if(confirm('Вернуться к этапу 4 «Пакет соглашений»? Все итоговые подписи будут сняты. Статьи, голоса по проектам, бюджет и решения по кризису сохранятся. Таймер начнётся заново.'))
+     await mutate('reopenVoting',{fromTime},'Этап 4 открыт. Можно продолжить голосование.');
+   return;
+  }
   if(button.dataset.next!==undefined){if(confirm('Перейти к следующему этапу? Текущие решения будут сохранены.'))await mutate('next',{},'Следующий этап открыт.');return;}
   if(button.dataset.approval){await mutate(button.dataset.approval,{member:button.dataset.member},'Заявка обработана.');return;}
   if(button.dataset.vote){await mutate('vote',{id:button.dataset.id,vote:button.dataset.vote},button.dataset.vote==='yes'?'Голос учтён.':'Возражение записано.');return;}

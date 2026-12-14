@@ -67,6 +67,14 @@ export function compute(s) {
 export function activity(s,role,p,now=Date.now()){
  if(s.version===2&&orsena(s,role,p))return;
  const last=s.version===2?7:5;
+ if(p.action==="reopenVoting"){
+   if(role!=="host")throw fail("Возврат доступен только ведущему.",403);
+   if(s.version!==2||s.stage!==5||s.openedAt!==p.fromTime)throw fail("Этап изменился. Обновите страницу.",409);
+   s.signatures={};
+   s.stage=4;s.phase="open";s.openedAt=now;s.lastTransition=now;
+   s.events.push({kind:"stage",stage:4,at:now,description:"Ведущий вернул пакет на голосование"});
+   return;
+ }
  if(p.action==="next"){
    if(role!=="host")throw fail("Переход между раундами доступен ведущему.",403);
    if(s.stage>=last)throw fail("Игра уже завершена.");
