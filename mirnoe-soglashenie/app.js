@@ -96,6 +96,7 @@ function render(s){
  renderTalks(s);
  if(s.version!==2||s.stage===7)renderOutcome(s);
  if(s.version===2)renderOrsena(s);
+ roundPanel(s);
  displayTab();
 }
 function renderTeacher(s){
@@ -194,6 +195,7 @@ async function initialize(){
     if(text===null||action==='sign'&&!confirm('Подписать пакет от имени делегации? Отозвать подпись нельзя.'))return;
     await mutate(action,{index:Number(button.dataset.i),site:Atlas.site(),text});return;
   }
+  if(button.dataset.jump){goToAction(button.dataset.jump);return;}
   if(button.dataset.tab){selectedTab=button.dataset.tab;displayTab();return;}
   if(button.dataset.links!==undefined||button.id==='invite'){inviteModal();return;}
   if(button.dataset.secrets!==undefined){secretModal(state);return;}
@@ -287,4 +289,89 @@ function renderOrsena(s){
    card('Обсуждение',(!x.signed?'Какая уступка позволила бы собрать три подписи?':!s.funds.includes(3)?'Кто будет рассматривать имущественные споры без финансирования судов?':'Что произойдёт при прекращении внешнего надзора?')+' Сравните с Дейтонским соглашением 1995 года. Как связаны устройство власти (приложение 4) и право беженцев на возвращение (приложение 7)?'));
  }
  Atlas.mount(s);
+}
+
+function roundPanel(s){
+ $('roundPanel')?.remove();
+ if(!team()&&!host())return;
+ const n=s.stage,r=s.role,modern=s.version===2,finished=s.phase==='finished';
+ const active=s.proposals.filter(p=>p.status==='voting');
+ const current=s.proposals.filter(p=>n===4||s.sections.some(a=>a.opens===n&&a.id===p.article));
+ const negotiating=[1,2,4].includes(n);
+ const jump=(id,label,primary=false)=>'<button data-jump="'+id+'" class="'+(primary?'primary':'')+'">'+label+'</button>';
+ const add=html=>$('content-conference').insertAdjacentHTML('afterbegin','<section id="roundPanel" class="paper">'+html+'</section>');
+ if(host()){
+   const rows=s.delegates.map((d,i)=>{
+     const projects=(negotiating?current:s.proposals).filter(p=>p.author===i&&p.status!=='withdrawn').length;
+     const missing=active.filter(p=>!p.votes[i]).length;
+     const voted=s.proposals.filter(p=>['voting','adopted'].includes(p.status)&&p.votes[i]);
+     const yes=voted.filter(p=>p.votes[i]==='yes').length;
+     let label=s.connections[i]?'На связи':'Нет связи',urgent=false;
+     if(negotiating){
+       if(i<3&&missing){label='Ждём голос · '+missing;urgent=true}
+       else if(i<3&&active.length)label='Ответили на все';
+       else if(i===5&&modern)label='Проектов фонда · '+s.funds.length;
+       else if(i===3&&s.package)label='Компромисс внесён';
+       else label=projects?'Внесли проект':i<3?'Нет открытых голосований':'Могут внести проект';
+     }else if(n===3)label=i===4&&s.report?'Заключение готово':'Ответ скрыт';
+     else if(n===5&&modern)label=i>2?'Наблюдают':s.signatures[i]?'Подписали':s.result.complete?'Ждём подпись':'Нет статей';
+     else if(n>=6&&modern)label='Поддержано протоколов · '+s.result.protocols.filter(p=>p.votes[i]).length;
+     return '<tr><th scope="row">'+esc(d.short)+'</th><td>'+s.connections[i]+'</td><td>'+projects+'</td><td>'+(i<3?yes+' / '+(voted.length-yes):'—')+'</td><td class="'+(urgent?'attention':'')+'">'+label+'</td></tr>';
+   }).join('');
+   add('<h2>Активность делегаций</h2><div class="matrix"><table><thead><tr><th>Команда</th><th>Онлайн</th><th>Проекты</th><th>За / против</th><th>Сейчас</th></tr></thead><tbody>'+rows+'</tbody></table></div><p class="muted">Онлайн — устройства за последние 90 секунд. Проекты — '+(negotiating?'по статьям этого раунда':'за всю игру')+' без отозванных. Голоса — по открытым и принятым редакциям. Прочерк означает отсутствие права голоса.</p>'+jump('list','Открыть проекты'));
+   return;
+ }
+ const buttons=[],steps=[];
+ if(finished){
+   steps.push('Сравните результаты своей делегации с последствиями для жителей.');
+   buttons.push(jump('results','Открыть итоги',true));
+ }else if(!n){
+   steps.push('Прочитайте закрытую инструкцию. Обсудите, какие уступки допустимы и кто будет отвечать от команды.');
+   buttons.push(jump('teamProfile','Мой мандат',true));
+ }else if(negotiating){
+   const tasks=[
+    ['Определите, какие гарантии совместимы с полномочиями центра.','Предложите способ проверки соблюдения перемирия.','Обсудите гарантии для жителей смешанных районов.','Выясните, какие гарантии устроят все три стороны.','Предложите порядок независимой проверки нарушений.','Выберите районы, где помощь нужна в первую очередь.'],
+    ['Согласуйте полномочия центра.','Уточните права регионов.','Добейтесь представительства в общих органах власти.','Свяжите уступки по двум статьям.','Проверьте, кто разрешает споры о полномочиях.','Оцените затраты на суды и выборы.'],
+    ['Проверьте обязательства правительства.','Проверьте гарантии для регионов.','Уточните условия возвращения семей.','Сверьте пакет с требованиями сторон.','Согласуйте порядок контроля исполнения.','Завершите распределение средств до подписания.']
+   ];
+   steps.push(tasks[n===1?0:n===2?1:2][r]);
+   steps.push('Обсудите проекты или внесите свою редакцию. Укажите модель, текст от 60 знаков, ответственного и срок.');
+   const missing=active.filter(p=>!p.votes[r]).length;
+   if(r<3){
+    steps.push(!active.length?'Голосование откроется после публикации проекта.':(missing?'Ждут вашего голоса — '+missing+'. ':'Вы ответили на все открытые проекты. ')+'На карточке выберите «Подписать» или «Возразить». У команды один голос на проект.');
+    if(active.length)buttons.push(jump('vote',missing?'Проголосовать · '+missing:'Проверить голоса',!!missing));
+   }else steps.push('Ваша команда предлагает формулировки. Голосуют правительство, автономия и третья община.');
+   buttons.push(jump('proposalForm','Внести предложение',r>=3||!missing),jump('list','Посмотреть проекты'));
+   if(modern&&r===5)buttons.push(jump('geo','Распределить бюджет'));
+   if(modern&&r===3&&!s.package)buttons.push(jump('publish','Предложить компромисс'));
+ }else if(n===3){
+   steps.push(s.crisis[r]?'Позиция команды сохранена. Обсудите её с другими делегациями.':'Согласуйте один ответ команды. Другие делегации увидят его после завершения раунда.');
+   buttons.push(jump('crisis','Ответ на кризис',true));
+   if(modern&&r===4&&!s.report)buttons.push(jump('publish','Заключение миссии'));
+ }else if(n===5){
+   steps.push(r>=3?'Проверьте согласованные условия и обсудите их со сторонами.':s.signatures[r]?'Ваша подпись сохранена.':s.result.complete?'Прочитайте весь текст перед подписанием. Отозвать подпись нельзя.':'Нет согласованных статей для подписания.');
+   buttons.push(jump('package','Посмотреть пакет',true));
+ }else if(n===6){
+   steps.push('Разберите оба события. Для каждого протокола нужны три политические стороны и указанная в нём делегация.');
+   buttons.push(jump('protocol','К протоколам',true));
+ }
+ if(n&&!finished)buttons.push(jump('compose','Начать переговоры'));
+ add('<div class="eyebrow">'+esc(s.delegates[r].name)+'</div><h2>Ваши действия в этом раунде</h2><ol>'+steps.map(t=>'<li>'+t+'</li>').join('')+'</ol><div class="roundLinks">'+buttons.join('')+'</div>');
+}
+function goToAction(id){
+ const agreement=['proposalForm','vote','list'].includes(id);
+ selectedTab=agreement?'agreement':id==='compose'?'talks':id==='results'?'outcome':'conference';
+ displayTab();
+ let el=$(id);
+ if(id==='list')el=document.querySelector('#articles .draft')?.closest('.article')||$('articles');
+ if(id==='vote'){
+  const votes=[...document.querySelectorAll('[data-vote="yes"]')];
+  el=(votes.find(b=>state.proposals.some(p=>p.id===b.dataset.id&&!p.votes[state.role]))||votes[0])?.closest('.draft')||$('articles');
+ }
+ if(['publish','protocol'].includes(id))el=document.querySelector('[data-act="'+id+'"]')?.closest('section');
+ if(id==='package')el=document.querySelector('#orsena > section:not(#geo)');
+ if(!el)return;
+ el.tabIndex=-1;
+ el.focus({preventScroll:true});
+ el.scrollIntoView({block:'start'});
 }

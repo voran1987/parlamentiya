@@ -71,3 +71,40 @@ body{background-color:#ece9dd;background-image:linear-gradient(100deg,#eee9db99,
 #landing .cover-note{color:#f3d9ac;text-align:center;font-size:.86rem;min-height:3em}
 #landing polygon{cursor:pointer}
 #landing polygon:hover,#landing polygon[aria-pressed=true]{filter:brightness(1.15);stroke:#fff;stroke-width:4}
+
+#roundPanel{border-left:5px solid #347167;margin:0 0 1rem;background:linear-gradient(115deg,#fffefa,#edf4ed)}
+#roundPanel h2{margin:.35rem 0 .65rem}
+#roundPanel ol{padding-left:1.45rem;margin:.5rem 0 1rem}
+#roundPanel li{padding-left:.24rem;margin:.3rem 0}
+#roundPanel li::marker{font-weight:bold;color:#286054}
+.roundLinks{display:flex;flex-wrap:wrap;gap:8px}
+#roundPanel button{min-height:44px}
+#roundPanel .muted{margin:.7rem 0;font-size:.85rem}
+.matrix{overflow:auto}
+.matrix table{width:100%;border-collapse:collapse;font-size:.91rem;text-align:left}
+.matrix td,.matrix th{padding:7px;border-bottom:1px solid #cbd9ce}
+.matrix thead{background:#1b4845;color:white}
+.matrix .attention{font-weight:700;color:#914017}
+.tab-content [tabindex="-1"]{scroll-margin:20px}
+.tab-content [tabindex="-1"]:focus{outline:2px solid #a87a42;outline-offset:3px}
+@media(max-width:640px){
+.roundLinks{display:grid;grid-template-columns:1fr}
+#roundPanel{padding:.85rem}
+.matrix table{font-size:.77rem}
+.matrix td,.matrix th{padding:5px 2px;overflow-wrap:anywhere}
+.matrix td:last-child{width:26%}
+.matrix td:nth-child(4){white-space:nowrap}
+}
+
+@media(max-width:640px){
+.matrix table,.matrix tbody{display:block}
+.matrix thead{position:absolute;clip-path:inset(100%);height:1px;overflow:hidden}
+.matrix tr{display:grid;grid-template-columns:repeat(3,1fr);border-bottom:1px solid #cbd9ce;padding:.55rem 0;gap:4px}
+.matrix tr th,.matrix tr td{border:none;width:auto!important;padding:0;font-size:.86rem}
+.matrix tr th{grid-column:1/-1;font-size:.98rem}
+.matrix td:last-child{grid-column:1/-1;grid-row:2}
+.matrix td:nth-child(2)::before{content:"Онлайн "}
+.matrix td:nth-child(3)::before{content:"Проекты "}
+.matrix td:nth-child(4)::before{content:"За / против "}
+.matrix td::before{display:block;color:#546960;font-size:.76rem}
+}
