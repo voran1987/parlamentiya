@@ -37,8 +37,10 @@ function outline(str){
 const borders=polygons.map(outline);
 const layers=['Политика','Общины','Переселение','Экономика','Стабильность'];
 const colors=['#9dc8ac','#eab776','#c3b4df','#ed9484'];
-const community=['Центральная','Северная','Третья'];
-let layer=0,region=5,round=-1;
+const community=['Центральная община','Северная община (автономия)','Третья община'];
+const brief=['Центр','Автономия','Третья'];
+let group=-1;
+let layer=1,region=5,round=-1;
 const base={stage:0,proposals:[],funds:[],result:{}};
 function model(s,i){
  const [name,x,y,pre,pop,lost,trust,...shares]=towns[i];
@@ -61,21 +63,22 @@ function model(s,i){
  const displaced=gap-back,amount=sites.reduce((v,j)=>v+s.projects[j][1],0);
  const index=[auto==='shared'?2:zone,shares.indexOf(Math.max(...shares)),displaced/pre>.3?3:displaced/pre>.2?1:0,amount>=30?0:amount?1:2,trouble||confidence<35?3:confidence<55?1:0][layer];
  const incident=shock&&s.stage===3;
- return {name,x,y,pre,pop:pop+back,damage,confidence,shares,status,sites,amount,displaced,back,peace,color:colors[index],incident,trouble,
+ return {name,x,y,pre,pop:pop+back,damage,confidence,shares,status,sites,amount,displaced,back,peace,color:layer===1&&group>=0?['#227a57','#ba621e','#8054ad'][group]:colors[index],incident,trouble,
   alert:incident?'Инцидент на дороге. Ответственность не установлена.':!active?'Договор не вступил в силу. Программы заморожены.':housing?'Жилищный кризис. Семьи возвращаются без достаточной поддержки.':trouble?'Нет гарантий для перемещённых семей.':final&&i===5?s.result.protocols?.[1].problem:''};
 }
 
 function draw(s,preview=false){
  const rows=towns.map((_,i)=>model(s,i)),peace=rows[0].peace;
  const marks=rows.map(({name,x,y,incident,trouble,sites,amount,confidence,displaced,shares},i)=>{
-  const stat=['',Math.max(...shares)+'%',displaced+' тыс.',amount+' ед.',confidence+'%'][layer];
+  const lead=shares.indexOf(Math.max(...shares));
+  const stat=['',group<0?brief[lead]+' '+shares[lead]+'%':shares[group]+'%',displaced+' тыс.',amount+' ед.',confidence+'%'][layer];
   return `<g transform="translate(${x} ${y})"><circle r="${i===4?8:5}" fill="#173836" stroke="#fff9df" stroke-width="2"/>
    <text y="23">${name}</text><text y="41" font-size="15">${stat}</text>
    ${incident||trouble?'<circle cx="19" cy="-13" r="13" fill="#a02b26"/><text x="19" y="-7" style="fill:white;stroke:none">!</text>':''}
    ${sites.length?'<rect x="-45" y="-26" width="36" height="22" rx="6" fill="#115746"/><text x="-27" y="-10" style="fill:white;stroke:none" font-size="15">+'+sites.length+'</text>':''}</g>`
  }).join('');
  const ridges=Array.from({length:26},(_,j)=>`<path d="M${118+j*14} ${101-34*Math.sin(j/8)+j%3*9}l10 -18 13 18 -13 -9Z"/>`).join('');
- const p=rows.map(({name,color},i)=>`<polygon points="${borders[i]}" fill="${color}" ${preview?'':`data-town="${i}" role="button" aria-pressed="${region===i}" tabindex="0" aria-label="${name}"`}/>`).join('');
+ const p=rows.map(({name,color,shares},i)=>`<polygon fill-opacity="${layer===1&&group>=0 ? .12+shares[group]/95:1}" points="${borders[i]}" fill="${color}" ${preview?'':`data-town="${i}" role="button" aria-pressed="${region===i}" tabindex="0" aria-label="${name}"`}/>`).join('');
  return `<svg viewBox="0 0 624 464" aria-label="Муниципалитеты Орсены" xmlns="http://www.w3.org/2000/svg">
  <g stroke="#fff2ce" stroke-width="2" stroke-linejoin="round">${p}</g>
  <g pointer-events="none">
@@ -90,23 +93,24 @@ function draw(s,preview=false){
 function panel(s){
  const m=model(s,region),b=model(base,region),final=s.stage>=6;
  const metric=(title,val,old,unit)=>'<div>'+title+'<b>'+(final&&old!==val?old+' → ':'')+val+unit+'</b></div>';
- const labels=[['Центр','Север','Смешанное управление'],community,['До 20%','20–30%','','Свыше 30%'],['От 30 ед.','1–29 ед.','Без проектов'],['От 55%','35–54%','','Кризис или ниже 35%']][layer];
+ const labels=[['Центральное правительство','Северная автономия','Смешанное управление'],community,['До 20%','20–30%','','Свыше 30%'],['От 30 ед.','1–29 ед.','Без проектов'],['От 55%','35–54%','','Кризис или ниже 35%']][layer];
  const option=s.proposals.find(p=>p.status==='adopted'&&p.article==='autonomy')?.option;
  if(layer===0&&(!final||s.result.signed)){
   if(option==='local')labels.splice(0,3,'Местное самоуправление');
   if(option==='shared')labels.splice(0,3,'','','Общие полномочия');
   if(option==='broad')labels[1]='Широкая автономия';
  }
- const note=['Управление территориями','Самая многочисленная община и её доля','Число перемещённых жителей. Цвет показывает их долю в довоенном населении','Распределение средств фонда','Доверие жителей и кризисы'][layer];
+ const note=['Кто управляет территорией','Самая многочисленная община и её доля','Число перемещённых жителей. Цвет показывает их долю в довоенном населении','Распределение средств фонда','Доверие жителей и кризисы'][layer];
  const mission={international:'Международное наблюдение',joint:'Совместные патрули',buffer:'Буферная зона'}[m.peace];
  const prior=final&&layer===0?'<span>До конференции: зелёный — центр, охра — север, сиреневый — смешанное управление.</span>':'';
  const titles=final?['До конференции','Через шесть месяцев']: [s.stage===5?(s.result.signed?'Подписанный договор':'Пакет на подписи'):s.stage===0?'Орсена до переговоров':'Текущие договорённости'];
  const plot=titles.map((t,i)=>'<figure><figcaption>'+t+'</figcaption>'+draw(final&&!i?base:s)+'</figure>').join('');
  const list=m.sites.map(j=>s.projects[j].join(' · ')).join(', ');
+ const filter=layer===1?'<div class="ethnic"><b>Расселение на начало переговоров</b><div class="geo-tabs">'+['Все общины',...community].map((v,i)=>'<button data-group="'+(i-1)+'" aria-pressed="'+(group===i-1)+'">'+v+'</button>').join('')+'</div><p>Северная община преобладает в Кряже, Севере и Верховье. У третьей общины большинство в Речном (58%). В Долине (36%) и Тернах (35%) ни у одной общины нет большинства.</p></div>':'';
  return `<div class="geo-tabs">${layers.map((l,i)=>'<button data-layer="'+i+'" aria-pressed="'+(layer===i)+'">'+l+'</button>').join('')}</div>
- <div class="geo-layout ${final?'compare':''}"><div>
+ ${filter}<div class="geo-layout ${final?'compare':''}"><div>
  <div class="plots">${plot}</div>
- <div class="key"><strong>${note}</strong>${prior}${labels.map((v,i)=>v?'<span><i style="background:'+colors[i]+'"></i>'+v+'</span>':'').join('')}
+ <div class="key"><strong>${layer===1&&group>=0?community[group]+" · чем насыщеннее цвет, тем выше доля":note}</strong>${prior}${layer===1&&group>=0?"":labels.map((v,i)=>v?'<span><i style="background:'+colors[i]+'"></i>'+v+'</span>':'').join('')}
  ${mission?'<span><i style="background:#235393"></i>'+mission+'</span>':''}
  ${s.funds.length&&s.sites?'<span>+ число проектов</span>':''}${s.stage===3||final?'<span>! кризис</span>':''}</div></div>
  <aside><select aria-label="Муниципалитет" data-place>${towns.map(([name],i)=>'<option value="'+i+'" '+(region===i?'selected':'')+'>'+name+'</option>').join('')}</select>
@@ -114,7 +118,7 @@ function panel(s){
  ${m.alert?'<p class="warning">'+m.alert+'</p>':''}
  <div class="geo-stats">${metric('Население',m.pop,b.pop,' тыс.')+metric('Перемещены',m.displaced,b.displaced,' тыс.')+metric('Разрушено жилья',m.damage,b.damage,'%')+metric('Доверие',m.confidence,b.confidence,'%')}</div>
  <div class="shares">${m.shares.map((v,i)=>'<i style="width:'+v+'%;background:'+colors[i]+'"></i>').join('')}</div>
- <p>${m.shares.map((v,i)=>community[i]+' '+v+'%').join(' · ')}</p>
+ <div class="population">${m.shares.map((v,i)=>'<div><i style="background:'+colors[i]+'"></i>'+community[i]+'<b>'+v+'%</b></div>').join('')}</div>
  <p><b>${m.amount} ед.</b> · ${list||'Нет адресных проектов'}</p>
  ${final?'<p>Вернулось '+m.back+' тыс. жителей.</p>':''}</aside></div>
  <details><summary>Как читать карту</summary>Выберите территорию или название в списке. Белые линии показывают дороги, голубые — реки. Границы муниципалитетов постоянны. Цвет политического слоя показывает, кто управляет территорией. До подписания это проект. Состав общин дан на начало переговоров. Все числа условны. При действующем договоре и статье о возвращении доля вернувшихся растёт за счёт жилья, помощи семьям, судов, дорог и второго протокола. Жильё уменьшает разрушения на 18 пунктов. Доверие зависит от перемирия, заключения миссии, инцидента, местных программ, кризисов и протоколов. Показатели карты дополняют общую оценку партии.</details>`;
@@ -137,6 +141,8 @@ function mount(s){
  paint();
 }
 document.addEventListener('click',e=>{
+ const pick=e.target.closest('#geo [data-group]');
+ if(pick){group=Number(pick.dataset.group);paint();return}
  const item=e.target.closest('#geo [data-town],#geo [data-layer]');
  if(!item)return;
  if(item.dataset.layer!==undefined){layer=+item.dataset.layer;paint()}
@@ -149,12 +155,12 @@ document.addEventListener('keydown',e=>{
 });
 document.addEventListener('change',e=>{if(e.target.matches('#geo [data-place]'))choose(+e.target.value)});
 const cover=document.querySelector('#landing .atlas');
-cover.innerHTML=draw(base,true).replaceAll('<polygon points=', '<polygon tabindex="0" role="button" points=')+'<p class="cover-note" aria-live="polite">РЕСПУБЛИКА ОРСЕНА · Выберите район на карте</p>';
+cover.innerHTML=draw(base,true).replaceAll('<polygon points=', '<polygon tabindex="0" role="button" points=')+'<p class="cover-note" aria-live="polite">ОРСЕНА · Самая многочисленная община в каждом районе<br>Охра — северная община автономии, сиреневый — третья, зелёный — центральная.</p>';
 cover.querySelectorAll('polygon').forEach((el,i)=>{
  const m=model(base,i);
  el.setAttribute('aria-label',m.name);
  function preview(){
-   cover.querySelector('.cover-note').textContent=m.name+' · '+m.status+' · '+m.pop+' тыс. жителей · '+m.displaced+' тыс. перемещены';
+   cover.querySelector('.cover-note').textContent=m.name+' · '+m.shares.map((v,j)=>community[j]+' '+v+'%').join(' · ');
    cover.querySelectorAll('polygon').forEach(node=>node.setAttribute('aria-pressed',String(node===el)));
  }
  el.onclick=preview;
