@@ -31,6 +31,7 @@ p, h1, h2, h3 { margin: 0; }
   gap: .75rem;
 }
 .course { margin-bottom: .35rem; color: var(--blue); font-size: .96rem; }
+.top-actions { flex-wrap: wrap; justify-content: flex-start; }
 h1 { font-size: clamp(2.4rem, 5vw, 4.65rem); line-height: 1; letter-spacing: -.05em; }
 .rounds { display: flex; gap: .65rem; margin: 1.8rem 0 1.1rem; }
 .round, .quiet, .accent {
@@ -94,6 +95,9 @@ kbd { color: var(--blue); margin-right: .55rem; }
 .buzz-title { margin-bottom: .45rem; color: var(--blue); font-weight: 700; }
 dialog { width: min(94vw, 540px); color: var(--white); background: var(--panel); border: 1px solid var(--line); border-radius: .85rem; padding: 1.3rem; }
 dialog::backdrop { background: #06101cdb; }
+#qr-dialog { text-align: center; }
+#quiz-qr { display: block; width: min(100%, 55dvh, 430px); height: auto; margin: 1rem auto; }
+#qr-dialog .controls { justify-content: center; }
 #team-inputs { display: grid; gap: .5rem; margin-top: 1rem; }
 #team-inputs label { display: grid; grid-template-columns: 2rem minmax(0, 1fr); align-items: center; gap: .4rem; color: var(--blue); }
 #team-inputs input { background: var(--inner); color: var(--white); border: 1px solid var(--line); border-radius: .45rem; padding: .6rem; min-height: 44px; }

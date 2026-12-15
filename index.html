@@ -12,7 +12,11 @@
 <body>
   <header class="top">
     <div><p class="course">Основы российской государственности</p><h1>Брейн-ринг</h1></div>
-    <div class="top-actions"><button id="fullscreen" class="quiet" type="button">Во весь экран</button><button id="setup-open" class="quiet" type="button">Команды</button></div>
+    <div class="top-actions">
+      <button id="qr-open" class="quiet" type="button" aria-haspopup="dialog" aria-controls="qr-dialog">QR-код</button>
+      <button id="fullscreen" class="quiet" type="button">Во весь экран</button>
+      <button id="setup-open" class="quiet" type="button">Команды</button>
+    </div>
   </header>
   <main>
     <nav id="rounds" class="rounds" aria-label="Раунды"></nav>
@@ -49,6 +53,15 @@
       </aside>
     </div>
   </main>
+  <dialog id="qr-dialog" aria-labelledby="qr-title">
+    <h2 id="qr-title">QR-код игры</h2>
+    <p>Наведите камеру телефона, чтобы открыть брейн-ринг.</p>
+    <img id="quiz-qr" src="assets/quiz-qr.png" width="574" height="574" alt="QR-код для доступа к брейн-рингу">
+    <form method="dialog" class="controls">
+      <a href="https://org-brain-ring.halvednashi16.chatgpt.site">Ссылка на игру</a>
+      <button class="quiet" type="submit" autofocus>Закрыть</button>
+    </form>
+  </dialog>
   <dialog id="setup">
     <form id="setup-form">
       <h2>Команды</h2><p>Введите от двух до шести названий. В брейн-ринге клавиши 1–6 соответствуют порядку команд.</p>

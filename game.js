@@ -278,6 +278,7 @@ $("timer").onclick = toggleTimer;
 $("reveal").onclick = reveal;
 $("pass").onclick = pass;
 $("undo").onclick = undo;
+$("qr-open")?.addEventListener("click", () => $("qr-dialog").showModal());
 $("fullscreen").hidden = !document.fullscreenEnabled;
 $("fullscreen").onclick = async () => {
   try {
@@ -290,7 +291,8 @@ document.addEventListener("fullscreenchange", () => {
 });
 document.addEventListener("keydown", event => {
   if (event.repeat || event.altKey || event.ctrlKey || event.metaKey ||
-      $("setup").open || event.target.matches("input, textarea, select, [contenteditable]")) return;
+      $("setup").open || $("qr-dialog")?.open ||
+      event.target.matches("input, textarea, select, [contenteditable]")) return;
   if (/^[1-6]$/.test(event.key) && Number(event.key) <= state.teams.length) activate(Number(event.key) - 1);
 });
 
