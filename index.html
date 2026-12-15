@@ -84,6 +84,12 @@
       <h2 id="player-question">Ждём начала игры…</h2>
       <div id="player-visual"></div>
       <p id="player-clock"></p>
+      <form id="player-answer-form" hidden>
+        <label for="player-answer">Ответ команды</label>
+        <textarea id="player-answer" rows="3" maxlength="600" required></textarea>
+        <button class="accent" type="submit">Отправить ответ</button>
+        <p id="player-answer-status" role="status"></p>
+      </form>
       <p id="player-status" role="status"></p>
     </section>
     <p id="join-status" role="status"></p>
