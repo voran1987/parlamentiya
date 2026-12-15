@@ -8,6 +8,7 @@
   <link rel="stylesheet" href="style.css">
   <script defer src="questions.js"></script>
   <script defer src="game.js"></script>
+  <script defer src="lobby.js"></script>
 </head>
 <body>
   <header class="top">
@@ -44,7 +45,16 @@
       </section>
       <aside class="scoreboard" aria-labelledby="score-heading">
         <div class="score-head"><h2 id="score-heading">Команды</h2><button class="text-btn" type="button" id="undo">Отменить баллы</button></div>
+        <section class="lobby" aria-labelledby="lobby-heading">
+          <h3 id="lobby-heading">Участники</h3>
+          <p id="lobby-status" role="status">Откройте комнату, чтобы участники выбрали команды с телефонов.</p>
+          <div class="controls">
+            <button type="button" class="quiet" id="lobby-create">Открыть комнату</button>
+            <button type="button" class="quiet" id="lobby-close" hidden>Закрыть комнату</button>
+          </div>
+        </section>
         <div id="teams"></div>
+        <div id="lobby-roster" hidden></div>
         <div id="buzz-panel" hidden>
           <p class="buzz-title">Сигнал команды</p>
           <button type="button" id="pass" class="quiet" disabled>Передать ответ</button>
@@ -53,12 +63,24 @@
       </aside>
     </div>
   </main>
+  <main id="join-view" class="lobby-join panel" hidden>
+    <p class="course">Основы российской государственности</p>
+    <h1>Брейн-ринг</h1>
+    <form id="join-form" hidden>
+      <label for="join-name">Имя участника</label>
+      <input id="join-name" required maxlength="40" autocomplete="nickname">
+      <label for="join-team">Команда</label>
+      <select id="join-team" required></select>
+      <button id="join-submit" class="accent" type="submit">Вступить в команду</button>
+    </form>
+    <p id="join-status" role="status"></p>
+  </main>
   <dialog id="qr-dialog" aria-labelledby="qr-title">
     <h2 id="qr-title">QR-код игры</h2>
-    <p>Наведите камеру телефона, чтобы открыть брейн-ринг.</p>
+    <p id="qr-instructions">Наведите камеру телефона, чтобы открыть брейн-ринг.</p>
     <img id="quiz-qr" src="assets/quiz-qr.png" width="574" height="574" alt="QR-код для доступа к брейн-рингу">
     <form method="dialog" class="controls">
-      <a href="https://org-brain-ring.halvednashi16.chatgpt.site">Ссылка на игру</a>
+      <a id="qr-link" href="https://org-brain-ring.halvednashi16.chatgpt.site">Ссылка на игру</a>
       <button class="quiet" type="submit" autofocus>Закрыть</button>
     </form>
   </dialog>
