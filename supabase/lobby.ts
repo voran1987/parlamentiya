@@ -104,6 +104,20 @@ Deno.serve(async request => {
       });
       return joined ? reply({ joined }) : reply({ error: "Комната закрыта или команда недоступна." }, 404);
     }
+    if (action === "answer" && request.method === "POST") {
+      const body = await request.json().catch(() => null);
+      const answer = typeof body?.answer === "string" ? body.answer.trim() : "";
+      if (typeof body?.device !== "string" || !uuid.test(body.device) ||
+          !Number.isInteger(body.round) || !Number.isInteger(body.index) ||
+          !bank.questions[body.round]?.[body.index] || !answer || answer.length > 600) {
+        return reply({ error: "Введите ответ длиной до 600 символов." }, 400);
+      }
+      const accepted = await db("rpc/org_quiz_submit_answer", "POST", {
+        p_room: room, p_device: body.device, p_round: body.round,
+        p_question: body.index, p_answer: answer,
+      });
+      return accepted ? reply({ accepted }) : reply({ error: "Приём ответов закрыт. Проверьте, что таймер запущен и вы в команде." }, 409);
+    }
     if (action === "roster" || action === "close") {
       const host = request.headers.get("x-host-key") ?? "";
       if (!uuid.test(host)) return reply({ error: "Нужен доступ ведущего." }, 403);
@@ -113,10 +127,15 @@ Deno.serve(async request => {
         return closed.length ? reply({ closed: true }) : reply({ error: "Комната недоступна." }, 404);
       }
       if (action === "roster" && request.method === "GET") {
-        const [owned] = await db(authorized + "&select=id");
+        const [owned] = await db(authorized + "&select=id,play");
         if (!owned) return reply({ error: "Комната закрыта или срок её действия истёк." }, 404);
         const members = await db("org_quiz_members?select=display_name,team&room_id=eq." + room + "&order=display_name");
-        return reply({ members });
+        const question = owned.play ? { round: owned.play.round, index: owned.play.index } : null;
+        const answers = question ? await db(
+          "org_quiz_answers?select=team,answer,submitted_by&room_id=eq." + room +
+          "&round_index=eq." + question.round + "&question_index=eq." + question.index + "&order=team"
+        ) : [];
+        return reply({ members, question, answers });
       }
     }
     if (request.method === "GET" && (action === "room" || action === "qr")) {

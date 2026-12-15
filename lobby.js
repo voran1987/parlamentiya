@@ -43,6 +43,13 @@
       member = { device: crypto.randomUUID() };
       write(storage, member);
     }
+    const answerForm = byId("player-answer-form");
+    const answerInput = byId("player-answer");
+    const answerNotice = byId("player-answer-status");
+    const answerButton = answerForm.querySelector("button");
+    let sending = false;
+    let answerQuestion = "";
+    let registeredAnswer = false;
     let playerActive = false;
     let lastPlay = null;
     let visualKey = "";
@@ -51,6 +58,13 @@
       try {
         const { play } = await request("play", roomId);
         lastPlay = play;
+        const questionKey = play ? play.round + ":" + play.index : "";
+        if (questionKey !== answerQuestion) {
+          answerQuestion = questionKey;
+          answerInput.value = "";
+          registeredAnswer = false;
+          answerNotice.textContent = "";
+        }
         byId("player-round").textContent = play && !play.finished ? play.title + " · Вопрос " + (play.index + 1) + " из 10" : "";
         byId("player-question").textContent = !play ? "Ждём начала игры…" : play.finished ? "Игра завершена" : play.prompt;
         byId("player-status").textContent = play?.revealed && !play.finished ? "Ведущий обсуждает ответ." : "";
@@ -115,7 +129,42 @@
         ? (lastPlay.deadline ? Math.max(0, Math.ceil((lastPlay.deadline - Date.now()) / 1000)) : lastPlay.seconds)
         : null;
       byId("player-clock").textContent = time === null ? "" : "Время: " + time + " с";
+      const open = time > 0 && Boolean(lastPlay?.deadline);
+      answerForm.hidden = !lastPlay || lastPlay.finished;
+      answerInput.disabled = !open;
+      answerButton.disabled = !open || sending;
+      if (!sending) {
+        answerNotice.textContent = registeredAnswer
+          ? open ? "Ответ принят. Его можно уточнить до конца отсчёта." : "Ответ принят."
+          : !open ? "Отправка доступна во время отсчёта." : answerNotice.textContent === "Отправка доступна во время отсчёта." ? "" : answerNotice.textContent;
+      }
     }
+    answerForm.addEventListener("submit", async event => {
+      event.preventDefault();
+      if (answerButton.disabled || !lastPlay) return;
+      const key = answerQuestion;
+      const answer = answerInput.value.trim();
+      if (!answer) {
+        answerNotice.textContent = "Введите ответ команды.";
+        return;
+      }
+      sending = true;
+      answerButton.disabled = true;
+      try {
+        await request("answer", roomId, post({
+          device: member.device, round: lastPlay.round, index: lastPlay.index, answer
+        }));
+        if (key === answerQuestion) registeredAnswer = true;
+      } catch (error) {
+        if (key === answerQuestion) {
+          registeredAnswer = false;
+          answerNotice.textContent = error.message;
+        }
+      } finally {
+        sending = false;
+        updatePlayerClock();
+      }
+    });
     function showPlayer() {
       form.hidden = true;
       message.hidden = true;
@@ -166,6 +215,7 @@
   const create = byId("lobby-create");
   const close = byId("lobby-close");
   const roster = byId("lobby-roster");
+  const answersPanel = byId("host-answers");
   const qr = byId("quiz-qr");
   const qrLink = byId("qr-link");
   const originalQr = qr.getAttribute("src");
@@ -199,6 +249,7 @@
     create.hidden = Boolean(room);
     close.hidden = !room;
     roster.hidden = !room;
+    answersPanel.hidden = !room;
     byId("setup-open").disabled = Boolean(room);
     qr.src = room ? endpoint("qr", room.id) : originalQr;
     qrLink.href = room ? originalLink + "#room=" + room.id : originalLink;
@@ -232,7 +283,20 @@
     const current = room;
     try {
       const data = await request("roster", current.id, { headers: { "x-host-key": current.host_key } });
-      if (room === current) showMembers(current.teams, data.members);
+      if (room === current) {
+        showMembers(current.teams, data.members);
+        const answers = data.question?.round === state.round && data.question?.index === state.index ? data.answers : [];
+        byId("host-answer-empty").hidden = Boolean(answers?.length);
+        byId("host-answer-list").replaceChildren(...(answers || []).map(result => {
+          const item = document.createElement("li");
+          const team = document.createElement("strong");
+          team.textContent = current.teams[result.team - 1] + " · " + result.submitted_by;
+          const answer = document.createElement("p");
+          answer.textContent = result.answer;
+          item.append(team, answer);
+          return item;
+        }));
+      }
     } catch (error) {
       if (room !== current) return;
       if (error.status === 404) {

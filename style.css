@@ -151,3 +151,10 @@ body:not(.access-mode) > #access-view { display: none; }
 #player-team, #player-clock, #player-status { margin: .75rem 0; overflow-wrap: anywhere; }
 #player-visual { margin-top: .75rem; overflow-x: auto; }
 #player-visual img { display: block; max-width: 100%; max-height: 48vh; margin: auto; object-fit: contain; }
+
+#player-answer-form { display: grid; gap: .55rem; margin-top: 1rem; }
+#player-answer-form textarea { width: 100%; padding: .65rem; background: var(--inner); color: var(--white); border: 1px solid var(--line); border-radius: .45rem; font: inherit; }
+#player-answer-status, #host-answer-empty { color: var(--muted); line-height: 1.4; }
+#host-answer-list { padding-left: 1rem; overflow-wrap: anywhere; }
+#host-answer-list li { margin-bottom: .65rem; }
+#host-answer-list p { white-space: pre-wrap; }
