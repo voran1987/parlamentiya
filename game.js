@@ -145,7 +145,13 @@ function pass() {
   renderTeams();
 }
 function toggleTimer() {
-  if (state.revealed || state.finished) return;
+  if (state.finished) return;
+  if (state.revealed) {
+    state.revealed = false;
+    clearTimer();
+    save();
+    render();
+  }
   if (deadline !== null) {
     deadline = null;
     buzzOpen = false;
@@ -188,12 +194,13 @@ function paintTimer() {
   $("progress").style.width = (seconds / (active === null ? rounds[state.round].time : 15) * 100) + "%";
   $("clock").classList.toggle("urgent", seconds <= 5 && !state.finished);
   $("clock").hidden = state.finished;
-  $("timer").disabled = state.revealed || state.finished || tried.size === state.teams.length;
-  $("timer").textContent = deadline !== null ? "Пауза" :
+  $("timer").disabled = state.finished || (!state.revealed && tried.size === state.teams.length);
+  $("timer").textContent = state.revealed && !state.finished ? "Скрыть ответ и запустить" :
+    deadline !== null ? "Пауза" :
     state.round === 1 && active === null ? "Открыть сигналы" : "Старт таймера";
   $("status").textContent = state.finished ? "Игра завершена" : state.revealed ? "Начислите баллы за ответ." :
     !seconds ? "Время вышло." : active !== null ? "Отвечает " + state.teams[active] :
-    buzzOpen ? "Сигналы открыты" : "За вопрос: до " + rounds[state.round].points + " " +
+    buzzOpen ? "Сигналы открыты" : deadline !== null ? "Время пошло." : "За вопрос: до " + rounds[state.round].points + " " +
     (rounds[state.round].points === 1 ? "балла" : "баллов");
   $("pass").disabled = active === null || state.revealed || state.finished;
 }
