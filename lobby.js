@@ -43,16 +43,99 @@
       member = { device: crypto.randomUUID() };
       write(storage, member);
     }
+    let playerActive = false;
+    let lastPlay = null;
+    let visualKey = "";
+    async function refreshPlayer() {
+      if (document.hidden) return;
+      try {
+        const { play } = await request("play", roomId);
+        lastPlay = play;
+        byId("player-round").textContent = play && !play.finished ? play.title + " · Вопрос " + (play.index + 1) + " из 10" : "";
+        byId("player-question").textContent = !play ? "Ждём начала игры…" : play.finished ? "Игра завершена" : play.prompt;
+        byId("player-status").textContent = play?.revealed && !play.finished ? "Ведущий обсуждает ответ." : "";
+        const key = play && !play.finished ? play.round + ":" + play.index : "";
+        if (key !== visualKey) {
+          visualKey = key;
+          drawPlayerVisual(key ? play.visual : null);
+        }
+        updatePlayerClock();
+      } catch (error) {
+        byId("player-status").textContent = error.message;
+        if (error.status === 404) {
+          lastPlay = null;
+          byId("player-question").textContent = "Комната закрыта";
+          byId("player-round").textContent = "";
+          byId("player-visual").replaceChildren();
+          updatePlayerClock();
+        }
+      }
+    }
+    function drawPlayerVisual(visual) {
+      const area = byId("player-visual");
+      area.replaceChildren();
+      if (!visual) return;
+      if (visual.type === "photo") {
+        const image = document.createElement("img");
+        image.src = visual.src;
+        image.alt = visual.alt;
+        area.append(image);
+        return;
+      }
+      if (visual.caption) {
+        const caption = document.createElement("p");
+        caption.textContent = visual.caption;
+        area.append(caption);
+      }
+      if (visual.type === "table") {
+        const table = document.createElement("table");
+        for (const [i, values] of [visual.head, ...visual.rows].entries()) {
+          const row = table.insertRow();
+          for (const value of values) {
+            const cell = document.createElement(i ? "td" : "th");
+            if (!i) cell.scope = "col";
+            cell.textContent = value;
+            row.append(cell);
+          }
+        }
+        area.append(table);
+      }
+      if (visual.type === "sequence") {
+        const sequence = document.createElement("ol");
+        for (const value of [...visual.items, ...(visual.extra ? [visual.extra] : [])]) {
+          const item = document.createElement("li");
+          item.textContent = value;
+          sequence.append(item);
+        }
+        area.append(sequence);
+      }
+    }
+    function updatePlayerClock() {
+      const time = lastPlay && !lastPlay.finished && !lastPlay.revealed
+        ? (lastPlay.deadline ? Math.max(0, Math.ceil((lastPlay.deadline - Date.now()) / 1000)) : lastPlay.seconds)
+        : null;
+      byId("player-clock").textContent = time === null ? "" : "Время: " + time + " с";
+    }
+    function showPlayer() {
+      form.hidden = true;
+      message.hidden = true;
+      byId("player-view").hidden = false;
+      byId("player-team").textContent = member.name + " · " + team.selectedOptions[0].textContent;
+      if (playerActive) return;
+      playerActive = true;
+      refreshPlayer();
+      setInterval(refreshPlayer, 1500);
+      setInterval(updatePlayerClock, 250);
+      document.addEventListener("visibilitychange", refreshPlayer);
+    }
     message.textContent = "Загружаем команды…";
     request("room", roomId).then(({ teams }) => {
       team.replaceChildren(new Option("Выберите команду", ""), ...teams.map((title, i) => new Option(title, i + 1)));
       name.value = member.name || "";
       team.value = teams[member.team - 1] ? member.team : "";
       form.hidden = false;
-      if (team.value) {
-        message.textContent = "Вы в команде «" + teams[member.team - 1] + "».";
-        submit.textContent = "Сохранить выбор";
-      } else message.textContent = "";
+      if (team.value && member.name) showPlayer();
+      else message.textContent = "";
     }).catch(error => { message.textContent = error.message; });
 
     form.addEventListener("submit", async event => {
@@ -63,8 +146,7 @@
         await request("join", roomId, post(selection));
         member = selection;
         write(storage, member);
-        message.textContent = "Вы в команде «" + team.selectedOptions[0].textContent + "».";
-        submit.textContent = "Сохранить выбор";
+        showPlayer();
       } catch (error) {
         message.textContent = error.message;
       } finally {
@@ -89,6 +171,29 @@
   const originalQr = qr.getAttribute("src");
   const originalLink = qrLink.href;
   let polling = false;
+  let publishing = false;
+  let startedRoom = room?.play ? room.id : null;
+  let posted = "";
+  async function sharePlay() {
+    if (!room || publishing || document.hidden) return;
+    if (deadline !== null) startedRoom = room.id;
+    if (startedRoom !== room.id) return;
+    const play = { round: state.round, index: state.index, deadline,
+      seconds: deadline === null ? seconds : null, revealed: state.revealed, finished: state.finished };
+    const signature = JSON.stringify([room.id, play]);
+    if (signature === posted) return;
+    publishing = true;
+    try {
+      const options = post(play);
+      options.headers["x-host-key"] = room.host_key;
+      await request("play", room.id, options);
+      posted = signature;
+    } catch (error) {
+      message.textContent = "Не удалось обновить экран участников. " + error.message;
+    } finally {
+      publishing = false;
+    }
+  }
 
   function showRoom() {
     create.hidden = Boolean(room);
@@ -179,5 +284,7 @@
   showRoom();
   refresh();
   setInterval(refresh, 3000);
+  setInterval(sharePlay, 500);
+  byId("timer").addEventListener("click", sharePlay);
   document.addEventListener("visibilitychange", refresh);
 })();

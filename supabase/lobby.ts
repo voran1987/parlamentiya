@@ -48,7 +48,7 @@ Deno.serve(async request => {
     if ((action === "current" || action === "host-room") && request.method === "GET") {
       const host = action === "host-room";
       if (host && !(await canHost(request))) return reply({ error: "Нужен код доступа ведущего." }, 403);
-      const fields = host ? "id,host_key,teams" : "id";
+      const fields = host ? "id,host_key,teams,play" : "id";
       const [current] = await db("org_quiz_rooms?expires_at=gt.now&order=expires_at.desc&limit=1&select=" + fields);
       return reply({ room: current || null });
     }
@@ -68,6 +68,30 @@ Deno.serve(async request => {
     }
     if (!uuid.test(room)) return reply({ error: "Неверная ссылка на комнату." }, 400);
     const currentRoom = "org_quiz_rooms?id=eq." + room + "&expires_at=gt.now";
+    if (action === "play" && request.method === "GET") {
+      const [open] = await db(currentRoom + "&select=play");
+      if (!open) return reply({ error: "Комната закрыта." }, 404);
+      const play = open.play;
+      if (!play) return reply({ play: null });
+      const question = bank.questions[play.round][play.index];
+      return reply({ play: { ...play, title: bank.rounds[play.round].title,
+        prompt: question.prompt, visual: question.visual ?? null } });
+    }
+    if (action === "play" && request.method === "POST") {
+      const host = request.headers.get("x-host-key") ?? "";
+      if (!uuid.test(host)) return reply({ error: "Нужен доступ ведущего." }, 403);
+      const body = await request.json().catch(() => null);
+      const { round, index, seconds, deadline, revealed, finished } = body ?? {};
+      if (!Number.isInteger(round) || !Number.isInteger(index) || !bank.questions[round]?.[index] ||
+          (seconds !== null && (!Number.isInteger(seconds) || seconds < 0 || seconds > 60)) ||
+          (deadline !== null && (!Number.isSafeInteger(deadline) || deadline < 0)) ||
+          typeof revealed !== "boolean" || typeof finished !== "boolean") {
+        return reply({ error: "Неверное состояние игры." }, 400);
+      }
+      const result = await db(currentRoom + "&host_key=eq." + host + "&select=id", "PATCH",
+        { play: { round, index, seconds, deadline, revealed, finished } });
+      return result.length ? reply({ updated: true }) : reply({ error: "Комната недоступна." }, 404);
+    }
     if (action === "join" && request.method === "POST") {
       const body = await request.json().catch(() => null);
       const name = typeof body?.name === "string" ? body.name.trim() : "";
