@@ -53,7 +53,7 @@ footer{margin-top:auto;font-size:12px;color:var(--muted);padding:8px 0;text-alig
 #teamTitle{color:var(--accent);font-weight:700}
 #gamemode{color:var(--accent);font-weight:700}
 @media(max-width:410px){body{padding:10px}.card{padding:14px}.buzzer{min-height:150px}h1{font-size:21px}}
-#finalArea{margin-top:18px}#finalWager{width:100%;margin-bottom:9px}#finalText{width:100%;min-height:164px;resize:vertical;border:1px solid #bbb7ab;padding:13px;background:var(--surface);border-radius:10px;font:16px/1.5 "Source Sans 3",Arial,sans-serif;color:var(--ink)}#finalText:focus{outline:3px solid var(--accent);outline-offset:1px}#finalForm .primary{width:100%}.final-receipt-text{white-space:pre-wrap;overflow-wrap:anywhere;line-height:1.5;padding:15px;background:#eae8e0;border-radius:10px;margin-top:6px}</style></head>
+#finalArea{margin-top:18px}#finalWager{width:100%;margin-bottom:9px}#finalText{width:100%;min-height:164px;resize:vertical;border:1px solid #bbb7ab;padding:13px;background:var(--surface);border-radius:10px;font:16px/1.5 "Source Sans 3",Arial,sans-serif;color:var(--ink)}#finalText:focus{outline:3px solid var(--accent);outline-offset:1px}#finalForm .primary{width:100%}.final-receipt-text{white-space:pre-wrap;overflow-wrap:anywhere;line-height:1.5;padding:15px;background:#eae8e0;border-radius:10px;margin-top:6px}.org-visual{margin:12px auto;width:100%;max-width:660px;border:1px solid var(--line,#d9d6cb);border-radius:8px;overflow:hidden;background:#f8f6f0;color:#213849;text-align:left}.org-visual svg,.org-visual img{display:block;width:100%;height:auto}.org-visual-photo{max-width:540px}.org-visual-photo img{max-height:276px;object-fit:contain;background:#243744}.org-visual figcaption{font-size:13px;line-height:1.35;padding:7px 10px}.org-visual a{color:#1d6259;text-decoration:underline}@media(max-width:520px){.org-visual-photo img{max-height:188px}.org-visual figcaption{font-size:12px}}</style></head>
 <body>
 <main>
 <header><div><div class="kicker">Основы российской государственности</div><h1>Своя игра: ОРГ</h1></div><div class="pill" id="roomPill">Подключение</div></header>
@@ -68,7 +68,7 @@ footer{margin-top:auto;font-size:12px;color:var(--muted);padding:8px 0;text-alig
 <section id="game">
  <div class="card"><div class="game-top"><div><div class="kicker" id="gamemode">Ожидание</div><div id="teamTitle"></div></div><div class="pill" id="memberCount"></div></div></div>
  <div class="card" id="questionCard">
-  <div id="question"><div class="game-top"><span class="kicker" id="cat"></span><span class="q-points" id="points"></span></div><div class="q-text" id="qtext"></div></div>
+  <div id="question"><div class="game-top"><span class="kicker" id="cat"></span><span class="q-points" id="points"></span></div><div class="q-text" id="qtext"></div><div id="questionVisual"></div></div>
   <div class="waiting-label" id="waitingBox">Ожидайте вопрос ведущего</div>
   <div id="superWager"><label for="wager">Ваша ставка на суперигру</label><select id="wager"></select></div>
   <div id="statusArea" aria-live="polite"></div>
@@ -79,18 +79,19 @@ footer{margin-top:auto;font-size:12px;color:var(--muted);padding:8px 0;text-alig
     <label for="finalWager">Ставка команды</label><select id="finalWager"></select>
     <p class="hint">Верный ответ прибавляет ставку; неверный — вычитает её. Частично верный — 0 баллов.</p>
     <label for="finalText">Ваш общий ответ на сложный вопрос</label>
-    <textarea id="finalText" maxlength="1500" rows="7" placeholder="Опишите риск, способ участия, меру и показатель"></textarea>
+    <textarea id="finalText" maxlength="1500" rows="7" placeholder="Назовите меру и показатель"></textarea>
     <button type="button" id="submitFinal" class="primary">Отправить ставку и ответ</button>
     <p class="hint">От команды принимается один письменный ответ. После отправки изменить ставку и текст нельзя.</p>
    </div>
    <div id="finalReceipt" style="display:none"><div class="hint">Отправленный ответ</div><div class="final-receipt-text" id="finalSavedText"></div></div>
   </div>
-  <div class="answer" id="rightAnswer" style="display:none"></div>
+  <div class="answer" id="rightAnswer" style="display:none"></div><div id="answerVisual"></div>
  </div>
  <div class="card" id="leader"><div class="kicker">Баллы команд</div><div class="scores" id="scores"></div></div>
 </section>
 <footer><span id="connection">Подключение к серверу…</span></footer>
 </main>
+<script src="visuals.js?v=20261216"></script>
 <script>
 (function(){
 "use strict";
@@ -126,7 +127,7 @@ function render(d){
  $("superWager").style.display="none";
  $("finalArea").style.display="none";
  $("buzzerRow").style.display="flex";
- $("rightAnswer").style.display="none";
+ $("rightAnswer").style.display="none";$("answerVisual").replaceChildren();
  const btn=$("buzz");
  btn.disabled=true;btn.style.opacity="";$("statusArea").textContent="";
  if(!q){
@@ -138,6 +139,8 @@ function render(d){
  $("cat").textContent=q.cat;
  $("points").textContent=q.round===3?"Ставка":q.value+" очков";
  $("qtext").textContent=q.text;
+const qVisual=window.orgFigure?.(q.id,false)||"";if($("questionVisual").dataset.id!==q.id){$("questionVisual").innerHTML=qVisual;$("questionVisual").dataset.id=q.id;}
+if(d.revealed)$("answerVisual").innerHTML=window.orgFigure?.(q.id,true)||"";
 
  if(q.round===3){
   $("buzzerRow").style.display="none";$("finalArea").style.display="block";
