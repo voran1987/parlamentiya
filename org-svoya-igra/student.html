@@ -1,7 +1,7 @@
 <!doctype html>
 <html lang="ru"><head>
 <meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
-<meta name="referrer" content="no-referrer"><meta name="theme-color" content="#F6F5F1"><title>Своя игра: ОРГ · Команда</title>
+<meta name="org-board-build" content="20261217-board1"><meta name="referrer" content="no-referrer"><meta name="theme-color" content="#F6F5F1"><title>Своя игра: ОРГ · Команда</title>
 <link href="https://fonts.googleapis.com/css2?family=Literata:wght@500;700&family=Source+Sans+3:wght@400;600;700&display=swap" rel="stylesheet">
 <style>
 :root{--bg:#F6F5F1;--surface:white;--ink:#1B1B18;--muted:#66665D;--line:#D9D6CB;--accent:#8A3B2A;--good:#2F6B3F;--bad:#A02A2A}
@@ -38,7 +38,19 @@ button:disabled{cursor:default;opacity:.75}
 .waiting-label{font-weight:700;text-align:center;font-size:17px}
 footer{margin-top:auto;font-size:12px;color:var(--muted);padding:8px 0;text-align:center}
 #error{display:none;background:#fee;border:1px solid #e99;padding:14px;border-radius:9px;color:#922}
-#game{display:none}#lobby{display:none}
+#game{display:none;flex-direction:column;gap:12px;min-width:0}#lobby{display:none}
+#roundBoard[hidden]{display:none}
+#game.between #roundBoard{order:-1}
+.board-head{display:flex;align-items:baseline;justify-content:space-between;gap:8px;margin-bottom:8px}
+.board-head h2{font-size:20px;margin:0}
+.board-topic{margin:8px 0 4px;font-weight:700;font-size:15px;line-height:1.2}
+.board-values{display:grid;grid-template-columns:repeat(5,minmax(0,1fr));gap:4px}
+.board-cell{border:1px solid var(--line);border-radius:7px;min-height:32px;display:grid;place-items:center;background:#f8f6f0;color:var(--accent);font-weight:700;font-size:14px;font-variant-numeric:tabular-nums}
+.board-cell.used{background:#eeece5;color:#6b665b;text-decoration:line-through}
+.board-cell.current{background:var(--accent);border-color:var(--accent);color:white;text-decoration:none}
+#game.between #buzzerRow{display:none!important}
+#roundBoard .hint{margin:0;line-height:1.3}
+@media(min-width:560px){.board-topic{font-size:16px}.board-cell{min-height:37px;font-size:16px}}
 #statusArea{font-size:16px}
 #modeRow{display:none}
 #buzzerRow{display:flex;flex-direction:column;align-items:center}
@@ -87,6 +99,11 @@ footer{margin-top:auto;font-size:12px;color:var(--muted);padding:8px 0;text-alig
   </div>
   <div class="answer" id="rightAnswer" style="display:none"></div><div id="answerVisual"></div>
  </div>
+ <section class="card" id="roundBoard" aria-labelledby="roundBoardTitle" hidden>
+  <div class="board-head"><h2 id="roundBoardTitle">Игровое поле</h2><span class="pill" id="boardRound"></span></div>
+  <p class="hint">Вопрос выбирает ведущий. Сыгранные клетки зачёркнуты.</p>
+  <div id="boardRows"></div>
+ </section>
  <div class="card" id="leader"><div class="kicker">Баллы команд</div><div class="scores" id="scores"></div></div>
 </section>
 <footer><span id="connection">Подключение к серверу…</span></footer>
@@ -111,16 +128,34 @@ async function call(action,extra={}){
 }
 function showTeams(teams){const choose=$("team"),value=choose.value;choose.innerHTML=teams.map(t=>'<option value="'+t.team_num+'">'+esc(t.team_name)+' · '+t.members+' участн.</option>').join("");if(value)choose.value=value}
 function showScores(d){const list=$("scores");list.innerHTML=d.teams.map(t=>'<div class="score '+(player&&t.team_num===player.team?'mine':'')+'"><div class="nm">'+esc(t.team_name)+'</div><strong>'+t.score+'</strong><span>'+t.members+' человек</span></div>').join("")}
+function boardEntries(d){return d.phase==="round1"?(d.round1||[]):d.phase==="round2"?(d.round2||[]):[]}
+function renderBoard(d){
+ const entries=boardEntries(d), active=d.question?.id, pane=$("roundBoard");
+ pane.hidden=!entries.length;
+ $("game").classList.toggle("between", Boolean(entries.length&&!active));
+ if(!entries.length)return;
+ const groups=new Map();
+ for(const cell of entries){
+  if(!groups.has(cell.cat))groups.set(cell.cat,[]);
+  groups.get(cell.cat).push(cell);
+ }
+ $("boardRound").textContent=d.phase==="round1"?"Тур I":"Тур II";
+ $("boardRows").innerHTML=Array.from(groups,([cat,cells])=>'<div class="board-topic">'+esc(cat)+'</div><div class="board-values">'+cells.sort((a,b)=>a.value-b.value).map(cell=>{
+  const current=cell.id===active, status=current?"Текущий вопрос":cell.used?"Сыграно":"Доступно";
+  return '<span class="board-cell'+(current?" current":cell.used?" used":"")+'" aria-label="'+String(Number(cell.value))+' баллов: '+status+'">'+String(Number(cell.value))+'</span>';
+ }).join("")+'</div>').join("");
+}
 function render(d){
  player=d.player;clearError();
  if(!player){
   $("joinForm").style.display="block";$("game").style.display="none";showTeams(d.teams);$("connection").textContent="Подключение к игре · обновление";return
  }
- $("joinForm").style.display="none";$("game").style.display="block";$("leader").style.display="block";
+ $("joinForm").style.display="none";$("game").style.display="flex";$("leader").style.display="block";
  const team=d.teams.find(t=>t.team_num===player.team);$("teamTitle").textContent=team?.team_name||"Команда";
  $("memberCount").textContent=(team?.members||0)+" участн.";
  $("gamemode").textContent={lobby:"Подключение команд",round1:"Тур I",round2:"Тур II",super:"Суперигра",finished:"Итоги"}[d.phase]||"Игра";
  showScores(d);
+ renderBoard(d);
  const q=d.question;
  $("question").style.display=q?"block":"none";
  $("waitingBox").style.display=q?"none":"block";
@@ -241,7 +276,7 @@ async function refresh(force=false){
  try{
   const d=await call("state");
   if(token&&!d.player){token="";localStorage.removeItem(key)}
-  const sig=JSON.stringify([d.phase,d.player?.team,d.question?.id,d.revealed,d.buzzOpen,d.buzzActiveTeam,d.myBuzz,d.myGrade,d.myFinal?.text,d.myFinal?.wager,d.myFinal?.grade,d.finalLocked,d.teams.map(t=>[t.score,t.members,t.team_name])]);
+  const sig=JSON.stringify([d.phase,d.player?.team,d.question?.id,d.revealed,d.buzzOpen,d.buzzActiveTeam,d.myBuzz,d.myGrade,d.myFinal?.text,d.myFinal?.wager,d.myFinal?.grade,d.finalLocked,boardEntries(d).filter(x=>x.used).map(x=>x.id),d.teams.map(t=>[t.score,t.members,t.team_name])]);
   if(force||sig!==displaySig){displaySig=sig;render(d)}
   $("connection").textContent="Соединение с Supabase активно";
  }catch(e){$("connection").textContent="Повторная попытка подключения…";if(force)err(e.message)}
