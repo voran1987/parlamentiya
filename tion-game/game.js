@@ -75,7 +75,7 @@ function blitzBack(){
  const b=s.blitz
  if(b.winner!=null)delete b.winner
  else if(b.open)b.open=false
- else if(b.answers.length){b.answers.pop();b.open=true}
+ else if(b.answers.length){b.answers.pop();delete b.left;delete b.deadline;b.open=true}
  else delete s.blitz
  render()
 }
@@ -84,8 +84,63 @@ function award(i){
  if(!b.open||b.answers.length>=blitzQuestions.length)return
  if(i!==-1&&!leaders().some(t=>t.i===i))return
  b.answers.push(i)
+ delete b.left
+ delete b.deadline
  b.open=false
  render()
+}
+function blitzRemaining(){
+ const b=s.blitz
+ return b.deadline?Math.max(0,b.deadline-Date.now()):(b.left??60000)
+}
+function updateBlitzTimer(){
+ const b=s.blitz,sec=Math.ceil(blitzRemaining()/1000)
+ $('clock').textContent=sec===60?'01:00':sec?'00:'+String(sec).padStart(2,'0'):'Время вышло'
+ $('clock').classList.toggle('hot',sec<=10)
+ $('blitzTimer').hidden=!sec
+ $('blitzTimer').textContent=b.deadline?'Остановить таймер':b.left!=null?'Продолжить таймер':'Запустить таймер'
+ if(!sec)clearInterval(tick)
+}
+function toggleBlitzTimer(){
+ const b=s.blitz,left=blitzRemaining()
+ if(!left||b.open)return
+ if(b.deadline){
+  b.left=left
+  b.deadline=0
+  clearInterval(tick)
+ }else{
+  b.deadline=Date.now()+left
+  tick=setInterval(updateBlitzTimer,100)
+ }
+ updateBlitzTimer()
+ save()
+}
+function revealBlitz(){
+ const b=s.blitz
+ if(b.deadline)b.left=blitzRemaining()
+ b.deadline=0
+ b.open=true
+ render()
+}
+function tournament(winner){
+ const b=s.blitz,rows=standings(),high=rows[0].total
+ for(const row of rows){
+  row.rounds=[0,1,2].map(n=>s.log.reduce((sum,r)=>sum+(r.team===row.i&&Math.floor(r.i/4)===n?r.points:0),0))
+  row.extra=b&&row.total===high?b.answers.filter(i=>i===row.i).length:null
+  row.won=row.i===winner
+ }
+ rows.sort((a,b)=>b.total-a.total||b.extra-a.extra||b.won-a.won)
+ let place=0
+ return `<table class="results"><caption>Турнирная таблица</caption>
+ <thead><tr><th>№</th><th>Команда</th><th>Р1</th><th>Р2</th><th>Р3</th><th>Итого</th>${b?'<th>Блиц</th>':''}</tr></thead>
+ <tbody>${rows.map((row,k)=>{
+  const prev=rows[k-1]
+  if(!prev||prev.total!==row.total||prev.extra!==row.extra||prev.won!==row.won)place=k+1
+  return `<tr class="${place===1?'first':''}"><td>${place}</td><th scope="row">${row.name}</th>${row.rounds.map(v=>'<td>'+fmt(v)+'</td>').join('')}<td>${fmt(row.total)}</td>${b?'<td>'+(row.extra??'—')+'</td>':''}</tr>`
+ }).join('')}</tbody></table>`
+}
+function champion(i){
+ return `<div class="champion"><img src="art/winner.jpg" alt="Золотой кубок"><h2>Победитель игры<br>«${teams[i]}»</h2></div>`
 }
 function renderFinal(){
  const top=leaders(),b=s.blitz
@@ -94,9 +149,9 @@ function renderFinal(){
  if(!b){
   const tied=top.length>1
   stage.innerHTML=`<section><small>Итоги трёх раундов</small>
-   <h2>${tied?'Ничья за первое место':'Победитель — '+names(top)}</h2>
-   ${tied?'<p>В блице участвуют '+names(top)+'. Пять вопросов без таймера. За каждый вопрос первая команда с верным ответом получает 1 балл в отдельном зачёте.</p>':''}
-   ${board()}<div class="actions">${tied?'<button class="gold" onclick="startBlitz()">Провести блиц →</button>':''}${replay}</div></section>`
+   ${tied?'<h2>Ничья за первое место</h2>':champion(top[0].i)}
+   ${tied?'<p>В блице участвуют '+names(top)+'. Пять вопросов по минуте каждый. За каждый вопрос первая команда с верным ответом получает 1 балл в отдельном зачёте.</p>':''}
+   ${tournament(tied?null:top[0].i)}<div class="actions">${tied?'<button class="gold" onclick="startBlitz()">Провести блиц →</button>':''}${replay}</div></section>`
   return
  }
  const n=b.answers.length
@@ -107,17 +162,21 @@ function renderFinal(){
   const winner=b.winner??(best.length===1?best[0].i:null)
   $('status').textContent='Итоги блица'
   stage.innerHTML=`<section><small>Новогодний блиц · 5 из 5</small>
-   <h2>${winner==null?'Снова ничья':'Победитель игры — «'+teams[winner]+'»'}</h2>${table}
+   ${winner==null?'<h2>Снова ничья</h2>':champion(winner)}${tournament(winner)}
    ${winner==null?`<details><summary>Дополнительный устный вопрос</summary><p>Задайте свой вопрос и выберите команду, которая первой ответила верно.</p><div class="actions">${best.map(t=>`<button onclick="s.blitz.winner=${t.i};render()">${t.name}</button>`).join('')}</div></details>`:b.winner!=null?'<p>Победитель определён по дополнительному вопросу.</p>':''}
-   <details><summary>Баллы за три раунда</summary>${board()}</details><div class="actions">${replay}</div></section>`
+   <div class="actions">${replay}</div></section>`
   return
  }
  $('status').textContent='Блиц · '+(n+1)+' из 5'
  const [q,a]=blitzQuestions[n]
- stage.innerHTML=`<section><small>Новогодний блиц · Вопрос ${n+1} из 5</small><h2>${q}</h2>
+ stage.innerHTML=`<div class="media"><img class="scene" src="art/blitz-${n+1}-${b.open?'a':'q'}.jpg" alt=""><section><small>Новогодний блиц · Вопрос ${n+1} из 5</small><h2>${q}</h2>
  ${b.open?`<div class="captain"><small>Правильный ответ</small><h2>${a}</h2></div>
- <p>Кто первым ответил верно?</p><div class="actions">${top.map(t=>`<button class="gold" onclick="award(${t.i})">${t.name} · +1</button>`).join('')}<button onclick="award(-1)">Никто не угадал</button></div>`:'<div class="actions"><button class="gold" onclick="s.blitz.open=true;render()">Показать ответ</button></div>'}
- <small>Счёт блица</small>${table}</section>`
+ <p>Кто первым ответил верно?</p><div class="actions">${top.map(t=>`<button class="gold" onclick="award(${t.i})">${t.name} · +1</button>`).join('')}<button onclick="award(-1)">Никто не угадал</button></div>`:'<div class="actions"><span id="clock"></span><button id="blitzTimer" onclick="toggleBlitzTimer()"></button><button class="gold" onclick="revealBlitz()">Показать ответ</button></div>'}
+ <small>Счёт блица</small>${table}</section></div>`
+ if(!b.open){
+  if(b.deadline)tick=setInterval(updateBlitzTimer,100)
+  updateBlitzTimer()
+ }
 }
 function board(){
  const list=standings()

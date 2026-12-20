@@ -1,15 +1,15 @@
 <!doctype html><html lang="ru"><meta charset="utf-8"><meta name="viewport" content="width=device-width, initial-scale=1"><link rel="icon" href="art/tion.svg"><title>Что? Где? ТИОН!</title>
 
-<link rel="stylesheet" href="style.css?v=9"><header><img src="art/tion.svg" width="108" alt="TION"><span class="label">Интеллектуальная игра</span><button id="back" hidden onclick="goBack()">← Назад</button><span id="status"></span><button id="ruleButton" onclick="rules.showModal()">Правила</button></header>
-<main id="stage"></main><footer><a href="credits.html?v=13" target="_blank" rel="noopener">Авторы фотографий ↗</a><button onclick="resetGame()">Начать заново</button></footer>
+<link rel="stylesheet" href="style.css?v=21"><header><img src="art/tion.svg" width="108" alt="TION"><span class="label">Интеллектуальная игра</span><button id="back" hidden onclick="goBack()">← Назад</button><span id="status"></span><button id="ruleButton" onclick="rules.showModal()">Правила</button></header>
+<main id="stage"></main><footer><a href="credits.html?v=21" target="_blank" rel="noopener">Авторы фотографий ↗</a><button onclick="resetGame()">Начать заново</button></footer>
 
 <dialog id="rules"><h2>Правила игры</h2>
 <div id="playerRules">
-<div><strong>Три раунда</strong><p>В каждом раунде четыре вопроса. При равенстве баллов у лидеров возможен блиц из пяти вопросов. За первый верный ответ — 1 балл в отдельном зачёте. Между вторым и третьим раундами играют зрители без начисления баллов.</p></div>
+<div><strong>Три раунда</strong><p>В каждом раунде четыре вопроса. При равенстве баллов у лидеров возможен блиц из пяти вопросов по минуте каждый. За первый верный ответ — 1 балл в отдельном зачёте. Между вторым и третьим раундами играют зрители без начисления баллов.</p></div>
 <div><strong>Минута на обсуждение</strong><p>Обсуждайте ответ внутри команды с выключенным микрофоном. После видеовопроса отсчёт запускает ведущий.</p></div>
 <div><strong>Как заявить об ответе</strong><p>Капитан пишет в чат Телемоста «+» и название команды. Заявки идут в порядке сообщений. Ответы и подсказки в чат не пишите.</p></div>
 <div><strong>Слово капитану</strong><p>Когда ведущий назовёт вашу команду, капитан включает микрофон и отвечает. Пока команды отвечают, таймер стоит на паузе.</p></div>
 <div><strong>1,5 балла или 1 балл</strong><p>Верный ответ до сигнала приносит 1,5 балла, после сигнала — 1 балл. После сигнала можно подать заявку, пока ведущий не закрыл вопрос. У каждой команды одна попытка.</p></div>
 <div><strong>Если ответ неверный</strong><p>Повторной попытки на этот вопрос нет. Слово переходит следующей команде. Если очередь пуста, отсчёт продолжается. Если никто не угадал, очко получает автор.</p></div>
 </div><button class="gold" onclick="rules.close()">Понятно</button></dialog>
-<script src="game.js?v=20"></script></html>
+<script src="game.js?v=21"></script></html>
