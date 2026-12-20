@@ -251,7 +251,7 @@ function round(){
  const i=s.active,[q,a,author,criteria,comment]=questions[i],answer=!!s.result,bonus=i>=12,v=i===11
  $('status').textContent=bonus?'Для зрителей':blocks[Math.floor(i/4)]
  chosen=null;pairs=s.pairs||Array(5).fill(null)
- const photo=answer&&i===10?'art/nets.jpeg':['art/ivrea.jpg?v=8','art/peru.jpg','bridge.png','tree.jpeg','art/window.jpg','art/building.png','art/ac.png','art/lab.jpg','art/ball.jpg','art/seoul.jpg','art/desert.jpg',null,'art/iss.jpg'][i]
+ const photo=answer&&i===10?'art/fog-collectors.jpg':['art/ivrea.jpg?v=8','art/peru.jpg','bridge.png','tree.jpeg','art/window.jpg','art/building.png','art/ac.png','art/lab.jpg','art/ball.jpg','art/seoul.jpg','art/desert.jpg',null,'art/iss.jpg'][i]
  const alt=answer&&i===10?'Сбор воды из тумана':['Карнавал в Ивреа','Виникунка','Мост над трассой','Новогодние ёлки','Окно','Фасад здания с панорамными окнами','Кондиционер','Чистое помещение','Футбольный мяч','Сеул','Атакама','','МКС'][i]
  const result=s.result
  stage.innerHTML=`<div class="${v||photo?'media':''}">${v?`<video controls playsinline preload="auto" src="${answer?'answer':'question'}.mp4"></video>`:''}${photo?`<img class="scene" src="${photo}" alt="${alt}">`:''}<section><small>${answer?'Ответ':'Вопрос '+(bonus?i-11:i+1)}${author?' · '+author:''}</small>
