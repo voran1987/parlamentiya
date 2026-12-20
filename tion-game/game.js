@@ -228,12 +228,13 @@ function spin(btn){
  spinTimer=setTimeout(render,2500)
 }
 const solution=[4,3,5,2,1]
+const devices=['TION Sandal','TION Tulip','TION Edelweiss','TION Iris','TION Clever']
 function showPairs(){
  const correct=pairs.filter((value,j)=>value===solution[j]).length
  $('grid').innerHTML='<div class="solutions">'+solution.map((num,j)=>{
   const ix=num+4
-  return `<div class="match"><img src="${j}.jpeg" alt="Растение ${'АБВГД'[j]}"><strong>${'АБВГД'[j]} — ${num}</strong><img src="${ix}.${ix===9?'jpg':'png'}" alt="Прибор ${num}"><span class="${pairs[j]===num?'right':'wrong'}">${pairs[j]===num?'✓ Верно':pairs[j]?'Ваш ответ · '+pairs[j]:'Нет ответа'}</span></div>`
- }).join('')+'</div><p>Правильных пар · '+correct+' из 5</p>'
+  return `<div class="match"><img src="${j}.jpeg" alt="Растение ${'АБВГД'[j]}"><strong>${'АБВГД'[j]} — ${num}</strong><figure><img src="${ix}.${ix===9?'jpg':'png'}" alt="Прибор ${num}"><figcaption>${devices[num-1]}</figcaption></figure>${pairs[j]?`<span class="${pairs[j]===num?'right':'wrong'}">${pairs[j]===num?'✓ Верно':'Ваш ответ · '+pairs[j]}</span>`:''}</div>`
+ }).join('')+'</div>'+(pairs.some(Boolean)?'<p>Правильных пар · '+correct+' из 5</p>':'')
 }
 function tiles(answer){
  $('grid').innerHTML=[0,5].map(offset=>'<div class="tiles">'+Array.from({length:5},(_,j)=>{
