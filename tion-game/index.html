@@ -1,23 +1,10 @@
-<!doctype html><html lang="ru"><meta charset="utf-8"><meta name="viewport" content="width=device-width, initial-scale=1"><title>Что? Где? ТИОН!</title>
-<style>
-*{box-sizing:border-box}body{margin:auto;max-width:1220px;padding:0 4%;background:radial-gradient(ellipse at 29% 42%,#125751,transparent 58%),#031d21;color:#fff7e2;font:18px/1.5 system-ui;min-height:100vh}header,footer,.row{display:flex;align-items:center;justify-content:space-between;gap:12px;flex-wrap:wrap}header,footer{padding:20px 0;border-bottom:1px solid #ffffff30}footer{border:0;border-top:1px solid #ffffff30;color:#bdd2ca;font-size:14px}b,small{color:#efd195;letter-spacing:.15em;font-size:13px;text-transform:uppercase}button{font:inherit;font-weight:600;background:#ffffff09;color:inherit;border:1px solid #ffffff40;border-radius:12px;padding:11px 20px;cursor:pointer}button:hover,button:focus-visible,.selected{border-color:#ffdf92;background:#ffffff22}button:disabled{opacity:.55;cursor:wait}.gold{color:#302410;background:linear-gradient(120deg,#ffe6ac,#e4ab58);border-color:#ffe6ac}.gold:hover,.gold:focus-visible{background:#ffdf96}main{min-height:74vh;display:grid;align-content:center;padding:32px 0}.home,.media{display:grid;grid-template-columns:1.3fr 1fr;align-items:center;gap:6%}h1,h2,.score{font:normal clamp(48px,6.6vw,92px)/1 Georgia;margin:18px 0 30px}em{color:#f8cc7d;font-style:normal}h2{font-size:clamp(28px,3vw,44px);line-height:1.2}.score{font-size:52px;margin:0}.board{border-block:1px solid #ffffff30;padding:18px 0;margin:25px 0;text-align:center}.home button{width:100%;padding:17px}svg{width:100%;filter:drop-shadow(0 16px 21px #0006)}#disc{transition:transform 2.4s cubic-bezier(.15,.65,.14,1)}.tiles{display:grid;grid-template-columns:repeat(5,1fr);gap:8px;margin:10px 0}.tiles button{padding:5px}.tiles img{width:100%;height:clamp(65px,15vh,155px);background:white;object-fit:contain;display:block;border-radius:7px}.selected{outline:2px solid gold}video{width:100%;max-height:53vh;background:#021316;border-radius:16px}.actions{display:flex;gap:10px;flex-wrap:wrap;margin-top:24px}#clock{font:32px monospace;color:#ffd483}p{max-width:720px;color:#c6ddd6}dialog{background:#0b3739;color:inherit;border:1px solid #cfa969;border-radius:16px;max-width:min(500px,92vw)}dialog::backdrop{background:#001319ca}summary{cursor:pointer} @media(max-width:760px){.home,.media{grid-template-columns:1fr;gap:16px}svg{max-width:340px;margin:auto}.home{text-align:center}h1{font-size:42px;margin:10px 0}.board{margin:14px 0;padding:10px 0}.score{font-size:32px}body{font-size:15px}main{padding:16px 0;min-height:0}button{padding:10px}.tiles{gap:4px}.tiles button{padding:2px;font-size:13px}header b,small{font-size:11px}video{max-height:36vh}}
-</style>
-<header><b>✦　Клуб ТИОН</b><span id="status"></span><button onclick="rules.showModal()">Правила</button></header>
-<main id="stage"></main><footer>Что? Где? ТИОН!<button onclick="resetGame()">Начать заново</button></footer>
-<style>
-.team{display:flex;justify-content:space-between;align-items:center;padding:9px 0;border-bottom:1px solid #ffffff25;gap:12px}
-.team strong{color:#ffda8c;font-size:23px}
-.team button{font-size:15px;padding:8px 14px}
-.home h1{font-size:clamp(39px,5vw,71px);margin:14px 0}
-.home .gold{margin-top:22px}
-#clock{font-size:38px}
-#clock.hot{color:#ff987c}
-h2{max-width:970px;font-size:clamp(24px,2.4vw,36px)}
-.media{grid-template-columns:1fr 1.6fr}
-@media(max-width:760px){.media{grid-template-columns:1fr}.team{padding:5px 0}.home .gold{margin-top:12px}svg{max-width:260px}}
-</style>
+<!doctype html><html lang="ru"><meta charset="utf-8"><meta name="viewport" content="width=device-width, initial-scale=1"><link rel="icon" href="art/tion.svg"><title>Что? Где? ТИОН!</title>
+
+<link rel="stylesheet" href="style.css?v=5"><header><img src="art/tion.svg" width="108" alt="TION"><span class="label">Интеллектуальная игра</span><span id="status"></span><button onclick="rules.showModal()">Правила</button></header>
+<main id="stage"></main><footer><a href="credits.html" target="_blank" rel="noopener">Авторы фотографий ↗</a><button onclick="resetGame()">Начать заново</button></footer>
+
 <dialog id="rules"><h2>Правила игры</h2><p>Пять команд по 4–10 человек подключаются к Телемосту. Ведущий показывает игру на экране. В каждом из трёх раундов четыре вопроса.</p>
 <p>Прочитайте вопрос и запустите минуту обсуждения. После видео отсчёт начнётся автоматически. Капитан пишет «+» и название команды в чат. Ведущий нажимает «+» у команд в порядке поступления заявок.</p>
 <p>Отвечает первый в очереди. За верный ответ до сигнала команда получает 1,5 балла, после сигнала — 1. Ошибка исключает команду до следующего вопроса. Время продолжает идти. После сигнала дайте слово всем, кто уже в очереди.</p>
 <p>Если никто не угадал, вопрос засчитывается автору. Между вторым и третьим раундами зрители играют без очков.</p><button class="gold" onclick="rules.close()">Понятно</button></dialog>
-<script src="game.js?v=4"></script></html>
+<script src="game.js?v=5"></script></html>

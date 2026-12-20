@@ -40,14 +40,23 @@ function render(){
  stage.innerHTML=`<section><small>${end?'Итоги игры':'После двух раундов'}</small><h2>Турнирная таблица</h2>${board()}<div class="actions">${end?'<button class="gold" onclick="resetGame()">Сыграть снова</button>':'<button class="gold" onclick="s.active=12+s.audience; render()">Вопрос зрителям · '+(s.audience+1)+'/2</button><button onclick="s.audience=2;render()">К третьему раунду</button>'}</div></section>`;return}
  const sectors=Array.from({length:4},(_,i)=>{
  const used=s.log.some(r=>r.i===base+i)
- return `<g transform="rotate(${i*90})"><path d="M0 0 L-155.56 -155.56 A220 220 0 0 1 155.56 -155.56 Z" fill="${used?'#122c30':i%2?'#0c4746':'#12615a'}" stroke="#dfbc76"/><text y="-118" font-size="66" fill="${used?'#759890':'#fff0c8'}">${used?'✓':base+i+1}</text><path d="M0 -207 l5 9 -5 9 -5 -9Z" fill="#edc078"/></g>`
+ return `<g transform="rotate(${i*90})"><path d="M0 0 L-155.56 -155.56 A220 220 0 0 1 155.56 -155.56 Z" fill="${used?'#edf4f6':i%2?'url(#ice)':'url(#sea)'}" stroke="#fff" stroke-width="4"/>
+ <g transform="translate(0 -140)"><text transform="rotate(${-i*90})"><tspan y="23" font-size="66" font-weight="650" fill="${used?'#7c9da4':i%2?'#003f4e':'#fff'}">${used?'✓':base+i+1}</tspan></text></g></g>`
  }).join('')
- stage.innerHTML=`<div class="home">
-<svg viewBox="-260 -260 520 520" text-anchor="middle" font-family="Georgia" aria-label="Колесо вопросов"><defs><linearGradient id="metal" x2="1" y2="1"><stop stop-color="#b07638"/><stop offset=".35" stop-color="#ffebae"/><stop offset=".7" stop-color="#ba8138"/><stop offset="1" stop-color="#ffdf92"/></linearGradient></defs>
- <circle r="242" fill="#06282a" stroke="url(#metal)" stroke-width="9"/><circle r="230" fill="none" stroke="#f8d693" stroke-width="5" stroke-dasharray="2 10.04"/>
- <g id="disc">${sectors}</g><circle r="219" fill="none" stroke="url(#metal)" stroke-width="4"/>
- <circle r="79" fill="#05282b" stroke="url(#metal)" stroke-width="6"/><circle r="69" fill="none" stroke="#ac884c"/>
- ${Array.from({length:8},(_,i)=>`<path transform="rotate(${45*i})" d="M0 -${i%2?38:61} L10 0 H-10Z" fill="url(#metal)"/>`).join('')}<circle r="11" fill="#093737" stroke="#ffd889" stroke-width="4"/><path d="M-21 -250 H21 L0 -211Z" fill="url(#metal)" stroke="#624315" stroke-width="2"/></svg><section><small>${blocks[base/4]} · ${n%4+1} / 4</small><h1>Что? Где? <em>ТИОН!</em></h1>${board()}<button class="gold" onclick="spin(this)">Крутить колесо　↻</button></section></div>`
+ stage.innerHTML=`<div class="home"><div class="wheel">
+ <svg viewBox="-263 -263 526 526" text-anchor="middle" aria-label="Колесо вопросов">
+ <defs>
+ <linearGradient id="ice" x2="0" y2="1"><stop stop-color="#cdf6ff"/><stop offset="1" stop-color="#62ddfa"/></linearGradient>
+ <linearGradient id="sea" x2="0" y2="1"><stop stop-color="#006079"/><stop offset="1" stop-color="#003544"/></linearGradient>
+ <radialGradient id="hub"><stop stop-color="#fff"/><stop offset=".83" stop-color="#f8fcff"/><stop offset="1" stop-color="#c5e0e8"/></radialGradient>
+ </defs>
+ <circle r="246" fill="white"/><circle r="233" fill="none" stroke="#9fc6cf" stroke-width="8" stroke-dasharray="2 10.2"/>
+ <g id="disc">${sectors}</g>
+ <circle r="84" fill="#003f4e" opacity=".14" cy="5"/><circle r="79" fill="url(#hub)" stroke="white" stroke-width="3"/>
+ ${Array.from({length:36},(_,i)=>`<path transform="rotate(${10*i})" d="M0 -63 Q-7 -50 0 -29" fill="none" stroke="#99b7c0" stroke-width="3" stroke-linecap="round"/>`).join('')}
+ <circle r="21" fill="#00ccff"/><circle r="9" fill="#fff"/><path d="M-17 -252 Q0 -258 17 -252 L4 -206 Q0 -198 -4 -206Z" fill="#00ccff" stroke="#fff" stroke-width="4"/></svg></div>
+ <section><small>${blocks[base/4]} · ${n%4+1} / 4</small><h1>Что? Где? <em>ТИОН!</em></h1>
+ <div class="scores">${board()}</div><button class="gold" onclick="spin(this)">Крутить колесо　↻</button></section></div>`
 }
 function spin(btn){
  const base=Math.floor(s.log.length/4)*4
@@ -55,6 +64,7 @@ function spin(btn){
  s.active=pool[Math.floor(Math.random()*pool.length)];save()
  btn.disabled=true;btn.textContent='Выбираем вопрос…'
  $('disc').style.transform='rotate('+(1440-s.active%4*90)+'deg)'
+ document.querySelectorAll("#disc text").forEach(el=>el.style.rotate=(s.active%4*90-1440)+"deg")
  spinTimer=setTimeout(render,2500)
 }
 function tiles(answer){
@@ -72,9 +82,10 @@ function round(){
  const i=s.active,[q,a,author]=questions[i],answer=!!s.result,bonus=i>=12,v=i===11
  $('status').textContent=bonus?'Для зрителей':blocks[Math.floor(i/4)]
  chosen=null;pairs=s.pairs||Array(5).fill(null)
- const photo=({2:'bridge.png',3:'tree.jpeg'})[i]
+ const photo=answer&&i===10?'art/nets.jpeg':['art/ivrea.jpg','art/peru.jpg','bridge.png','tree.jpeg','art/window.jpg','art/office.jpg','art/ac.png','art/lab.jpg','art/ball.jpg','art/seoul.jpg','art/desert.jpg',null,'art/iss.jpg'][i]
+ const alt=answer&&i===10?'Сбор воды из тумана':['Карнавал в Ивреа','Виникунка','Мост над трассой','Новогодние ёлки','Окно','Офис','Кондиционер','Чистое помещение','Футбольный мяч','Сеул','Атакама','','МКС'][i]
  const result=s.result
- stage.innerHTML=`<div class="${v||photo?'media':''}">${v?`<video controls playsinline preload="auto" ${answer?'':'onended="beginMinute()"'} src="${answer?'answer':'question'}.mp4"></video>`:''}${photo?`<img src="${photo}" alt="${i===2?'Мост над трассой':'Новогодние ёлки'}" style="width:100%;max-height:42vh;object-fit:contain">`:''}<section><small>${answer?'Ответ':bonus?'Бонус '+(i-11):'Вопрос '+(i+1)}${author?' · '+author:''}</small>
+ stage.innerHTML=`<div class="${v||photo?'media':''}">${v?`<video controls playsinline preload="auto" ${answer?'':'onended="beginMinute()"'} src="${answer?'answer':'question'}.mp4"></video>`:''}${photo?`<img class="scene" src="${photo}" alt="${alt}">`:''}<section><small>${answer?'Ответ':bonus?'Бонус '+(i-11):'Вопрос '+(i+1)}${author?' · '+author:''}</small>
  ${v?'<h2>Трудовое право</h2><details '+(answer?'open':'')+'><summary>Текст записи</summary><p>'+(answer?a:q)+'</p></details>':'<h2>'+(answer?a:q)+'</h2>'}
  ${i===13?'<div id="grid"></div><p>'+(answer?'Ваши пары　'+pairs.map((n,j)=>'АБВГД'[j]+'–'+(n||'?')).join('　'):'Выберите растение, затем прибор. Для замены выберите пару заново.')+'</p>':''}
  ${answer?`<p>${bonus?'':result.team<0?'Очко автору вопроса':teams[result.team]+'　 +'+fmt(result.points)}</p><button class="gold" onclick="next()">Далее →</button> <button onclick="s.result=null;render()">Исправить решение</button>`:`<div class="actions"><span id="clock">01:00</span><button id="start" class="gold" onclick="beginMinute()">Запустить таймер</button></div><div id="panel"></div>`}
