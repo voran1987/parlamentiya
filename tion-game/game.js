@@ -155,25 +155,27 @@ function syncTimer(){
 function update(){
  if(!s.deadline)return
  const sec=Math.ceil(remainingMs()/1000)
- $('clock').textContent=sec===60?'01:00':sec?'00:'+String(sec).padStart(2,'0'):'Время вышло'
+ $('clock').textContent=sec===60?'01:00':sec?'00:'+String(sec).padStart(2,'0'):s.active>=12?'Время вышло':'00:00 · За ответ 1 балл'
  $('clock').classList.toggle('hot',sec<=10)
  if(s.pausedMs>0)$('clock').textContent+=' · Пауза'
- if(!sec){
-  clearInterval(tick)
-  if(document.querySelector('.join'))panel()
- }
+ if(!sec)clearInterval(tick)
 }
 function panel(){
- const live=remainingMs()>0,first=s.queue[0]
+ const first=s.queue[0]
  $('start').hidden=!!s.deadline
  $('panel').innerHTML=s.active>=12?'<button onclick="finish(-1)">'+(s.active===13?'Показать правильные пары':'Показать ответ')+'</button>':!s.deadline?'':
- `${first!=null?'<p>Отвечает · '+teams[first]+'</p>':live?'':'<p>Приём заявок завершён</p>'}
+ `${first!=null?'<p>Отвечает · '+teams[first]+'</p>':''}
  ${first!=null?'<div class="actions"><button class="gold" onclick="finish(s.queue[0])">Верно</button><button onclick="reject()">Неверно</button></div>':''}
- ${teams.map((name,i)=>`<div class="team">${name}${s.out.includes(i)?' <span>Ошибка</span>':s.queue.includes(i)?`<button onclick="cancelEntry(${i})">№ ${s.queue.indexOf(i)+1}　×</button>`:live?`<button class="join" aria-label="Добавить ${name}" onclick="join(${i})">＋</button>`:'—'}</div>`).join('')}
+ ${teams.map((name,i)=>`<div class="team">${name}${s.out.includes(i)?' <span>Ошибка</span>':s.queue.includes(i)?`<button onclick="cancelEntry(${i})">№ ${s.queue.indexOf(i)+1}　×</button>`:`<button class="join" aria-label="Добавить ${name}" onclick="join(${i})">＋</button>`}</div>`).join('')}
  <div class="actions">${first==null?'<button onclick="if(Date.now()>=s.deadline||confirm(\'Завершить вопрос досрочно?\'))finish(-1)">Никто не угадал · ответ</button>':''}${s.out.length?'<button onclick="s.queue.unshift(s.out.pop());syncTimer();panel()">Отменить ошибку</button>':''}</div>`
  update()
 }
-function join(i){if(remainingMs()>0)s.queue.push(i);syncTimer();panel()}
+function join(i){
+ if(!s.deadline||s.result||s.queue.includes(i)||s.out.includes(i))return
+ s.queue.push(i)
+ syncTimer()
+ panel()
+}
 function cancelEntry(i){s.queue=s.queue.filter(n=>n!==i);syncTimer();panel()}
 function reject(){s.out.push(s.queue.shift());syncTimer();panel()}
 function finish(team){
