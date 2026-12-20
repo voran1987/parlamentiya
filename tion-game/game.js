@@ -13,7 +13,7 @@ const questions=[
 ['В Южной Корее проводят соревнования по ничегонеделанию. Какой физиологический показатель измеряют у участников, чтобы оценить их спокойствие?','Пульс. Ценится ровный, спокойный сердечный ритм.','Инна Валерьевна Яковчук'],
 ['В некоторых районах чилийской пустыни Атакама почти не бывает дождей. Как там собирают воду из воздуха без электричества?','С помощью сетей, улавливающих туман. Капли оседают на сетке и стекают в ёмкость.'],
 ['За сколько дней работодатель обязан уведомить сотрудника о начале ежегодного оплачиваемого отпуска?','Не позднее чем за две недели до начала отпуска. Статья 123 ТК РФ.','Светлана Моряхина'],
-["Рядом со спальным местом космонавта на МКС всегда устанавливается определенный прибор. Если он будет отсутствовать или по каким-либо причинам выключится, космонавт рискует проснуться с головной болью - или не проснуться вовсе. Назовите этот прибор.", "Ответ: вентилятор.", "Анна Некрасова", "Зачет: кондиционер.", "Комментарий: в условиях невесомости, воздух не перемешивается, поэтому вентилятор нужен для притока кислорода."],
+["Рядом со спальным местом космонавта на МКС всегда устанавливается определенный прибор. Если он будет отсутствовать или по каким-либо причинам выключится, космонавт рискует проснуться с головной болью - или не проснуться вовсе. Назовите этот прибор.", "Ответ: вентилятор.", "Анна Некрасова", null, "Комментарий: в условиях невесомости, воздух не перемешивается, поэтому вентилятор нужен для притока кислорода."],
 ['Зимой нам часто не хватает цветов и листьев. К счастью, названия некоторых приборов нашей компании напоминают о прекрасных растениях. Соотнесите растения с названными в их честь устройствами.','А — 4　 Б — 3　 В — 5　 Г — 2　 Д — 1','Николай Вадимович Журавлев']
 ]
 const $=id=>document.getElementById(id),stage=$('stage'),key='tion-v3'
@@ -199,10 +199,23 @@ function round(){
  ${answer&&criteria?'<p class="criteria">'+criteria+'</p>':''}
  ${answer&&comment?'<p>'+comment+'</p>':''}
  ${i===13?'<div id="grid"></div>':''}
- ${answer?`<p>${bonus?'':result.team<0?'Очко автору вопроса':teams[result.team]+'　 +'+fmt(result.points)}</p><button class="gold" onclick="next()">Далее →</button> ${bonus?'':'<button onclick="s.result=null;render()">Исправить решение</button>'}`:`<div class="actions"><span id="clock">01:00</span><button id="start" class="gold" onclick="beginMinute()">Запустить таймер</button></div><div id="panel"></div>`}
+ ${answer?`<p>${bonus?'':result.team<0?'Очко автору вопроса':teams[result.team]+'　 +'+fmt(result.points)}</p><button class="gold" onclick="next()">${bonus?audienceNextLabel():'Далее →'}</button> ${bonus?'':'<button onclick="s.result=null;render()">Исправить решение</button>'}`:`<div class="actions"><span id="clock">01:00</span><button id="start" class="gold" onclick="beginMinute()">Запустить таймер</button></div><div id="panel"></div>`}
  </section></div>`
  if(i===13)answer?showPairs():tiles(false)
  if(!answer){syncTimer();panel()}
+}
+function audienceNextLabel(){
+ return s.active===12?'Следующий вопрос →':'К третьему раунду →'
+}
+function toggleAudienceTimer(){
+ if(s.active<12||s.result||!s.deadline||!remainingMs())return
+ if(s.pausedMs==null)s.pausedMs=remainingMs()
+ else{
+  s.deadline=Date.now()+s.pausedMs
+  s.pausedMs=null
+ }
+ syncTimer()
+ panel()
 }
 function beginMinute(){
  if(s.deadline||s.result)return
@@ -215,7 +228,7 @@ function syncTimer(){
  clearInterval(tick)
  if(s.queue.length && s.pausedMs==null){
   s.pausedMs=remainingMs()
- }else if(!s.queue.length && s.pausedMs!=null){
+ }else if(s.active<12 && !s.queue.length && s.pausedMs!=null){
   s.deadline=Date.now()+s.pausedMs
   s.pausedMs=null
  }
@@ -228,12 +241,24 @@ function update(){
  $('clock').textContent=sec===60?'01:00':sec?'00:'+String(sec).padStart(2,'0'):s.active>=12?'Время вышло':'00:00 · За ответ 1 балл'
  $('clock').classList.toggle('hot',sec<=10)
  if(s.pausedMs>0)$('clock').textContent+=' · Пауза'
- if(!sec)clearInterval(tick)
+ if(!sec){
+  clearInterval(tick)
+  if($('pauseAudience'))$('pauseAudience').hidden=true
+ }
 }
 function panel(){
  const first=s.queue[0]
  $('start').hidden=!!s.deadline
- $('panel').innerHTML=s.active>=12?'<button onclick="finish(-1)">'+(s.active===13?'Показать правильные пары':'Показать ответ')+'</button>':!s.deadline?'':
+ if(s.active>=12){
+  $('panel').innerHTML=`<div class="actions">
+   ${s.deadline&&remainingMs()>0?`<button id="pauseAudience" onclick="toggleAudienceTimer()">${s.pausedMs==null?'Остановить таймер':'Продолжить таймер'}</button>`:''}
+   <button onclick="finish(-1)">${s.active===13?'Показать правильные пары':'Показать ответ'}</button>
+   <button class="gold" onclick="next()">${audienceNextLabel()}</button>
+  </div>`
+  update()
+  return
+ }
+ $('panel').innerHTML=!s.deadline?'':
  `${first!=null?'<p>Отвечает · '+teams[first]+'</p>':''}
  ${first!=null?'<div class="actions"><button class="gold" onclick="finish(s.queue[0])">Верно</button><button onclick="reject()">Неверно</button></div>':''}
  ${teams.map((name,i)=>`<div class="team">${name}${s.out.includes(i)?' <span>Ошибка</span>':s.queue.includes(i)?`<button onclick="cancelEntry(${i})">№ ${s.queue.indexOf(i)+1}　×</button>`:`<button class="join" aria-label="Добавить ${name}" onclick="join(${i})">＋</button>`}</div>`).join('')}
@@ -288,6 +313,6 @@ function next(){
  remember()
  if(s.active>=12)s.audience++
  else s.log.push(s.result)
- s={...fresh(),log:s.log,audience:s.audience,history:s.history};render()
+ s={...fresh(),active:s.active===12?13:null,log:s.log,audience:s.audience,history:s.history};render()
 }
 render()
