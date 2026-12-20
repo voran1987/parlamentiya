@@ -13,8 +13,8 @@ const questions=[
 ['В Южной Корее проводят соревнования по ничегонеделанию. Какой физиологический показатель измеряют у участников, чтобы оценить их спокойствие?','Пульс. Ценится ровный, спокойный сердечный ритм.','Инна Валерьевна Яковчук'],
 ['В некоторых районах чилийской пустыни Атакама почти не бывает дождей. Как там собирают воду из воздуха без электричества?','С помощью сетей, улавливающих туман. Капли оседают на сетке и стекают в ёмкость.'],
 ['За сколько дней работодатель обязан уведомить сотрудника о начале ежегодного оплачиваемого отпуска?','Не позднее чем за две недели до начала отпуска. Статья 123 ТК РФ.','Светлана Моряхина'],
-['Какой прибор устанавливают рядом со спальным местом космонавта на МКС, чтобы рядом с лицом не скапливался выдыхаемый углекислый газ?','Вентилятор. В невесомости естественная конвекция почти отсутствует, поэтому нужна принудительная циркуляция воздуха.','Анна Игоревна Некрасова'],
-['Какие приборы ТИОН названы в честь этих растений?','А — 4　 Б — 3　 В — 5　 Г — 2　 Д — 1','Николай Вадимович Журавлев']
+["Рядом со спальным местом космонавта на МКС всегда устанавливается определенный прибор. Если он будет отсутствовать или по каким-либо причинам выключится, космонавт рискует проснуться с головной болью - или не проснуться вовсе. Назовите этот прибор.", "Ответ: вентилятор.", "Анна Некрасова", "Зачет: кондиционер.", "Комментарий: в условиях невесомости, воздух не перемешивается, поэтому вентилятор нужен для притока кислорода."],
+['Зимой нам часто не хватает цветов и листьев. К счастью, названия некоторых приборов нашей компании напоминают о прекрасных растениях. Соотнесите растения с названными в их честь устройствами.','А — 4　 Б — 3　 В — 5　 Г — 2　 Д — 1','Николай Вадимович Журавлев']
 ]
 const $=id=>document.getElementById(id),stage=$('stage'),key='tion-v3'
 const fresh=()=>({log:[],active:null,audience:0,queue:[],out:[],deadline:0,pausedMs:null,result:null})
@@ -120,15 +120,16 @@ function pick(n){
  s.pairs=pairs;save();tiles(false)
 }
 function round(){
- const i=s.active,[q,a,author,criteria]=questions[i],answer=!!s.result,bonus=i>=12,v=i===11
+ const i=s.active,[q,a,author,criteria,comment]=questions[i],answer=!!s.result,bonus=i>=12,v=i===11
  $('status').textContent=bonus?'Для зрителей':blocks[Math.floor(i/4)]
  chosen=null;pairs=s.pairs||Array(5).fill(null)
  const photo=answer&&i===10?'art/nets.jpeg':['art/ivrea.jpg?v=8','art/peru.jpg','bridge.png','tree.jpeg','art/window.jpg','art/building.png','art/ac.png','art/lab.jpg','art/ball.jpg','art/seoul.jpg','art/desert.jpg',null,'art/iss.jpg'][i]
  const alt=answer&&i===10?'Сбор воды из тумана':['Карнавал в Ивреа','Виникунка','Мост над трассой','Новогодние ёлки','Окно','Фасад здания с панорамными окнами','Кондиционер','Чистое помещение','Футбольный мяч','Сеул','Атакама','','МКС'][i]
  const result=s.result
- stage.innerHTML=`<div class="${v||photo?'media':''}">${v?`<video controls playsinline preload="auto" ${answer?'':'onended="beginMinute()"'} src="${answer?'answer':'question'}.mp4"></video>`:''}${photo?`<img class="scene" src="${photo}" alt="${alt}">`:''}<section><small>${answer?'Ответ':bonus?'Бонус '+(i-11):'Вопрос '+(i+1)}${author?' · '+author:''}</small>
+ stage.innerHTML=`<div class="${v||photo?'media':''}">${v?`<video controls playsinline preload="auto" ${answer?'':'onended="beginMinute()"'} src="${answer?'answer':'question'}.mp4"></video>`:''}${photo?`<img class="scene" src="${photo}" alt="${alt}">`:''}<section><small>${answer?'Ответ':'Вопрос '+(bonus?i-11:i+1)}${author?' · '+author:''}</small>
  ${v?'<h2>Трудовое право</h2><details '+(answer?'open':'')+'><summary>Текст записи</summary><p>'+(answer?a:q)+'</p></details>':'<h2>'+(answer?(i===13?'Правильные пары':a):q)+'</h2>'}
  ${answer&&criteria?'<p class="criteria">'+criteria+'</p>':''}
+ ${answer&&comment?'<p>'+comment+'</p>':''}
  ${i===13?'<div id="grid"></div>':''}
  ${answer?`<p>${bonus?'':result.team<0?'Очко автору вопроса':teams[result.team]+'　 +'+fmt(result.points)}</p><button class="gold" onclick="next()">Далее →</button> ${bonus?'':'<button onclick="s.result=null;render()">Исправить решение</button>'}`:`<div class="actions"><span id="clock">01:00</span><button id="start" class="gold" onclick="beginMinute()">Запустить таймер</button></div><div id="panel"></div>`}
  </section></div>`
