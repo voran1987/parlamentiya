@@ -194,7 +194,7 @@ function round(){
  const photo=answer&&i===10?'art/nets.jpeg':['art/ivrea.jpg?v=8','art/peru.jpg','bridge.png','tree.jpeg','art/window.jpg','art/building.png','art/ac.png','art/lab.jpg','art/ball.jpg','art/seoul.jpg','art/desert.jpg',null,'art/iss.jpg'][i]
  const alt=answer&&i===10?'Сбор воды из тумана':['Карнавал в Ивреа','Виникунка','Мост над трассой','Новогодние ёлки','Окно','Фасад здания с панорамными окнами','Кондиционер','Чистое помещение','Футбольный мяч','Сеул','Атакама','','МКС'][i]
  const result=s.result
- stage.innerHTML=`<div class="${v||photo?'media':''}">${v?`<video controls playsinline preload="auto" ${answer?'':'onended="beginMinute()"'} src="${answer?'answer':'question'}.mp4"></video>`:''}${photo?`<img class="scene" src="${photo}" alt="${alt}">`:''}<section><small>${answer?'Ответ':'Вопрос '+(bonus?i-11:i+1)}${author?' · '+author:''}</small>
+ stage.innerHTML=`<div class="${v||photo?'media':''}">${v?`<video controls playsinline preload="auto" src="${answer?'answer':'question'}.mp4"></video>`:''}${photo?`<img class="scene" src="${photo}" alt="${alt}">`:''}<section><small>${answer?'Ответ':'Вопрос '+(bonus?i-11:i+1)}${author?' · '+author:''}</small>
  ${v?'<h2>Трудовое право</h2><details '+(answer?'open':'')+'><summary>Текст записи</summary><p>'+(answer?a:q)+'</p></details>':'<h2>'+(answer?(i===13?'Правильные пары':a):q)+'</h2>'}
  ${answer&&criteria?'<p class="criteria">'+criteria+'</p>':''}
  ${answer&&comment?'<p>'+comment+'</p>':''}
