@@ -89,6 +89,41 @@ function award(i){
  b.open=false
  render()
 }
+let audioContext
+function enableSound(){
+ try{
+  const Audio=window.AudioContext||window.webkitAudioContext
+  if(!Audio)return
+  audioContext??=new Audio()
+  if(audioContext.state!=='running')audioContext.resume().catch(()=>{})
+ }catch{}
+}
+function minuteSignal(){
+ const ctx=audioContext
+ if(!ctx||ctx.state!=='running')return
+ for(const [delay,hz] of [[0,880],[0.23,660]]){
+  const tone=ctx.createOscillator(),gain=ctx.createGain(),start=ctx.currentTime+delay
+  tone.frequency.value=hz
+  gain.gain.setValueAtTime(0,start)
+  gain.gain.linearRampToValueAtTime(0.26,start+0.015)
+  gain.gain.exponentialRampToValueAtTime(0.001,start+0.65)
+  tone.connect(gain).connect(ctx.destination)
+  tone.start(start)
+  tone.stop(start+0.7)
+ }
+}
+function runClock(refresh,remaining){
+ clearInterval(tick)
+ if(!remaining())return
+ enableSound()
+ tick=setInterval(()=>{
+  refresh()
+  if(!remaining()){
+   clearInterval(tick)
+   minuteSignal()
+  }
+ },100)
+}
 function blitzRemaining(){
  const b=s.blitz
  return b.deadline?Math.max(0,b.deadline-Date.now()):(b.left??60000)
@@ -99,7 +134,6 @@ function updateBlitzTimer(){
  $('clock').classList.toggle('hot',sec<=10)
  $('blitzTimer').hidden=!sec
  $('blitzTimer').textContent=b.deadline?'Остановить таймер':b.left!=null?'Продолжить таймер':'Запустить таймер'
- if(!sec)clearInterval(tick)
 }
 function toggleBlitzTimer(){
  const b=s.blitz,left=blitzRemaining()
@@ -110,7 +144,7 @@ function toggleBlitzTimer(){
   clearInterval(tick)
  }else{
   b.deadline=Date.now()+left
-  tick=setInterval(updateBlitzTimer,100)
+  runClock(updateBlitzTimer,blitzRemaining)
  }
  updateBlitzTimer()
  save()
@@ -174,7 +208,7 @@ function renderFinal(){
  <p>Кто первым ответил верно?</p><div class="actions">${top.map(t=>`<button class="gold" onclick="award(${t.i})">${t.name} · +1</button>`).join('')}<button onclick="award(-1)">Никто не угадал</button></div>`:'<div class="actions"><span id="clock"></span><button id="blitzTimer" onclick="toggleBlitzTimer()"></button><button class="gold" onclick="revealBlitz()">Показать ответ</button></div>'}
  <small>Счёт блица</small>${table}</section></div>`
  if(!b.open){
-  if(b.deadline)tick=setInterval(updateBlitzTimer,100)
+  if(b.deadline)runClock(updateBlitzTimer,blitzRemaining)
   updateBlitzTimer()
  }
 }
@@ -197,7 +231,19 @@ function render(){
  $('status').textContent=end?'Финал':bonus?'Перерыв':'Раунд '+(base/4+1)+' из 3'
  if(end)return renderFinal()
  if(bonus){
- stage.innerHTML=`<section><small>После двух раундов</small><h2>Турнирная таблица</h2>${board()}<div class="actions">${'<button class="gold" onclick="s.active=12+s.audience; render()">Вопрос зрителям · '+(s.audience+1)+'/2</button><button onclick="skipAudience()">К третьему раунду</button>'}</div></section>`;return}
+  if(s.audienceIntro){
+   $('status').textContent='Для зрителей'
+   stage.innerHTML=`<section class="audienceIntro"><small>Между вторым и третьим раундами</small>
+    <h1>Вопросы для зрителей <em>от знатоков</em></h1>
+    <p>Свои ответы пишите в нашем чате Телемоста</p>
+    <button class="gold" onclick="openAudience()">Вопрос 1 →</button></section>`
+  }else{
+   stage.innerHTML=`<section><small>После двух раундов</small><h2>Турнирная таблица</h2>${board()}
+    <div class="actions"><button class="gold" onclick="openAudience()">${s.audience?'Вопрос зрителям · 2/2':'Вопросы для зрителей →'}</button>
+    <button onclick="skipAudience()">К третьему раунду</button></div></section>`
+  }
+  return
+ }
  const sectors=Array.from({length:4},(_,i)=>{
  const used=s.log.some(r=>r.i===base+i)
  return `<g transform="rotate(${i*90})"><path d="M0 0 L-155.56 -155.56 A220 220 0 0 1 155.56 -155.56 Z" fill="${used?'#edf4f6':i%2?'url(#ice)':'url(#sea)'}" stroke="#fff" stroke-width="4"/>
@@ -292,7 +338,7 @@ function syncTimer(){
   s.deadline=Date.now()+s.pausedMs
   s.pausedMs=null
  }
- if(s.pausedMs==null && remainingMs()>0)tick=setInterval(update,100)
+ if(s.pausedMs==null && remainingMs()>0)runClock(update,remainingMs)
  save()
 }
 function update(){
@@ -302,7 +348,6 @@ function update(){
  $('clock').classList.toggle('hot',sec<=10)
  if(s.pausedMs>0)$('clock').textContent+=' · Пауза'
  if(!sec){
-  clearInterval(tick)
   if($('pauseAudience'))$('pauseAudience').hidden=true
  }
 }
@@ -339,6 +384,15 @@ function finish(team){
 function remember(){
  const {history=[],...snapshot}=s
  s.history=[...history,JSON.parse(JSON.stringify(snapshot))]
+}
+function openAudience(){
+ remember()
+ if(!s.audienceIntro&&!s.audience)s.audienceIntro=true
+ else{
+  delete s.audienceIntro
+  s.active=12+s.audience
+ }
+ render()
 }
 function skipAudience(){
  remember()

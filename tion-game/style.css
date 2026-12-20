@@ -119,3 +119,14 @@ header img{clip-path:inset(0 0 32%);transform:translateY(15%)}
 .results tr.first{background:#dff8ff}
 .results td:nth-child(6){font-weight:800}
 @media(max-width:620px){.results{font-size:12px}.results th,.results td{padding:9px 3px}.results th:nth-child(2){max-width:23vw;overflow-wrap:anywhere}.champion h2{font-size:20px}}
+.ruleGrid p,#playerRules p{margin:6px 0;line-height:1.35}
+#playerRules>div+div{margin-top:20px}
+.audienceIntro{text-align:center}
+.audienceIntro h1{max-width:19ch;margin:26px auto 16px}
+.audienceIntro p{font-size:clamp(20px,2vw,30px);margin:0 auto 32px}
+@media(min-width:981px) and (max-height:900px){
+ .intro:has(.ruleGrid) h1{font-size:36px;margin-bottom:12px}
+ .ruleGrid{gap:12px 24px;margin:12px 0}
+ .ruleGrid p{font-size:15px}
+ .ruleGrid>div{padding-top:7px}
+}
