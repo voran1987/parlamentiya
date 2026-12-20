@@ -17,7 +17,7 @@ const questions=[
 ['Какие приборы ТИОН названы в честь этих растений?','А — 4　 Б — 3　 В — 5　 Г — 2　 Д — 1','Николай Вадимович Журавлев']
 ]
 const $=id=>document.getElementById(id),stage=$('stage'),key='tion-v3'
-const fresh=()=>({log:[],active:null,audience:0,queue:[],out:[],deadline:0,result:null})
+const fresh=()=>({log:[],active:null,audience:0,queue:[],out:[],deadline:0,pausedMs:null,result:null})
 let s,tick,spinTimer,chosen,pairs
 try{s=JSON.parse(localStorage.getItem(key))}catch{}
 s??=fresh()
@@ -102,34 +102,52 @@ function round(){
  ${answer?`<p>${bonus?'':result.team<0?'Очко автору вопроса':teams[result.team]+'　 +'+fmt(result.points)}</p><button class="gold" onclick="next()">Далее →</button> ${bonus?'':'<button onclick="s.result=null;render()">Исправить решение</button>'}`:`<div class="actions"><span id="clock">01:00</span><button id="start" class="gold" onclick="beginMinute()">Запустить таймер</button></div><div id="panel"></div>`}
  </section></div>`
  if(i===13)answer?showPairs():tiles(false)
- if(!answer){panel();tick=setInterval(update,150)}
+ if(!answer){syncTimer();panel()}
 }
 function beginMinute(){
  if(s.deadline||s.result)return
- s.deadline=Date.now()+60000;save();panel()
+ s.deadline=Date.now()+60000;syncTimer();panel()
+}
+function remainingMs(){
+ return s.pausedMs ?? Math.max(0,s.deadline-Date.now())
+}
+function syncTimer(){
+ clearInterval(tick)
+ if(s.queue.length && s.pausedMs==null){
+  s.pausedMs=remainingMs()
+ }else if(!s.queue.length && s.pausedMs!=null){
+  s.deadline=Date.now()+s.pausedMs
+  s.pausedMs=null
+ }
+ if(s.pausedMs==null && remainingMs()>0)tick=setInterval(update,100)
+ save()
 }
 function update(){
  if(!s.deadline)return
- const sec=Math.max(0,Math.ceil((s.deadline-Date.now())/1000))
+ const sec=Math.ceil(remainingMs()/1000)
  $('clock').textContent=sec===60?'01:00':sec?'00:'+String(sec).padStart(2,'0'):'Время вышло'
  $('clock').classList.toggle('hot',sec<=10)
- if(!sec&&document.querySelector('.join'))panel()
+ if(s.pausedMs>0)$('clock').textContent+=' · Пауза'
+ if(!sec){
+  clearInterval(tick)
+  if(document.querySelector('.join'))panel()
+ }
 }
 function panel(){
- const live=s.deadline>Date.now(),first=s.queue[0]
+ const live=remainingMs()>0,first=s.queue[0]
  $('start').hidden=!!s.deadline
  $('panel').innerHTML=s.active>=12?'<button onclick="finish(-1)">'+(s.active===13?'Показать правильные пары':'Показать ответ')+'</button>':!s.deadline?'':
  `${first!=null?'<p>Отвечает · '+teams[first]+'</p>':live?'':'<p>Приём заявок завершён</p>'}
  ${first!=null?'<div class="actions"><button class="gold" onclick="finish(s.queue[0])">Верно</button><button onclick="reject()">Неверно</button></div>':''}
  ${teams.map((name,i)=>`<div class="team">${name}${s.out.includes(i)?' <span>Ошибка</span>':s.queue.includes(i)?`<button onclick="cancelEntry(${i})">№ ${s.queue.indexOf(i)+1}　×</button>`:live?`<button class="join" aria-label="Добавить ${name}" onclick="join(${i})">＋</button>`:'—'}</div>`).join('')}
- <div class="actions">${first==null?'<button onclick="if(Date.now()>=s.deadline||confirm(\'Завершить вопрос досрочно?\'))finish(-1)">Никто не угадал · ответ</button>':''}${s.out.length?'<button onclick="s.queue.unshift(s.out.pop());save();panel()">Отменить ошибку</button>':''}</div>`
+ <div class="actions">${first==null?'<button onclick="if(Date.now()>=s.deadline||confirm(\'Завершить вопрос досрочно?\'))finish(-1)">Никто не угадал · ответ</button>':''}${s.out.length?'<button onclick="s.queue.unshift(s.out.pop());syncTimer();panel()">Отменить ошибку</button>':''}</div>`
  update()
 }
-function join(i){if(Date.now()<s.deadline)s.queue.push(i);save();panel()}
-function cancelEntry(i){s.queue=s.queue.filter(n=>n!==i);save();panel()}
-function reject(){s.out.push(s.queue.shift());save();panel()}
+function join(i){if(remainingMs()>0)s.queue.push(i);syncTimer();panel()}
+function cancelEntry(i){s.queue=s.queue.filter(n=>n!==i);syncTimer();panel()}
+function reject(){s.out.push(s.queue.shift());syncTimer();panel()}
 function finish(team){
- s.result={i:s.active,team,points:team<0?0:Date.now()<s.deadline?1.5:1};render()
+ s.result={i:s.active,team,points:team<0?0:remainingMs()>0?1.5:1};render()
 }
 function remember(){
  const {history=[],...snapshot}=s
@@ -156,6 +174,7 @@ function goBack(){
   }else return
   s.result=null
   s.deadline=0
+  s.pausedMs=null
   s.queue=[]
   s.out=[]
  }
