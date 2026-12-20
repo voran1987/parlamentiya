@@ -52,8 +52,75 @@ function resetGame(){
  clearTimeout(spinTimer);s=fresh();present(0)
 }
 const fmt=x=>String(x).replace('.',',')
+const blitzQuestions=[
+ ['Как называется праздник в России в ночь с 13 на 14 января?', 'Старый Новый год'],
+ ['Как называется офисная игра, где подарки распределяются по жребию и имя получателя неизвестно?', 'Тайный Санта'],
+ ['Кто перенёс празднование Нового года на 1 января?', 'Пётр I'],
+ ['Сколько ударов бьют куранты?', '12'],
+ ['Какой фрукт - главный символ Нового года?', 'Мандарины']
+]
+function standings(){
+ return teams.map((name,i)=>({name,i,total:s.log.reduce((n,r)=>n+(r.team===i?r.points:0),0)})).sort((a,b)=>b.total-a.total)
+}
+function leaders(){
+ const list=standings()
+ return list.filter(row=>row.total===list[0].total)
+}
+function startBlitz(){
+ if(s.log.length!==12||leaders().length<2||s.blitz)return
+ s.blitz={answers:[],open:false}
+ render()
+}
+function blitzBack(){
+ const b=s.blitz
+ if(b.winner!=null)delete b.winner
+ else if(b.open)b.open=false
+ else if(b.answers.length){b.answers.pop();b.open=true}
+ else delete s.blitz
+ render()
+}
+function award(i){
+ const b=s.blitz
+ if(!b.open||b.answers.length>=blitzQuestions.length)return
+ if(i!==-1&&!leaders().some(t=>t.i===i))return
+ b.answers.push(i)
+ b.open=false
+ render()
+}
+function renderFinal(){
+ const top=leaders(),b=s.blitz
+ const names=list=>list.map(t=>'«'+t.name+'»').join(', ')
+ const replay='<button onclick="resetGame()">Сыграть снова</button>'
+ if(!b){
+  const tied=top.length>1
+  stage.innerHTML=`<section><small>Итоги трёх раундов</small>
+   <h2>${tied?'Ничья за первое место':'Победитель — '+names(top)}</h2>
+   ${tied?'<p>В блице участвуют '+names(top)+'. Пять вопросов без таймера. За каждый вопрос первая команда с верным ответом получает 1 балл в отдельном зачёте.</p>':''}
+   ${board()}<div class="actions">${tied?'<button class="gold" onclick="startBlitz()">Провести блиц →</button>':''}${replay}</div></section>`
+  return
+ }
+ const n=b.answers.length
+ const ranking=top.map(t=>({...t,score:b.answers.filter(i=>i===t.i).length})).sort((a,b)=>b.score-a.score)
+ const table=ranking.map(t=>`<div class="team"><span>${t.name}</span><strong>${t.score}</strong></div>`).join('')
+ const best=ranking.filter(t=>t.score===ranking[0].score)
+ if(n===blitzQuestions.length){
+  const winner=b.winner??(best.length===1?best[0].i:null)
+  $('status').textContent='Итоги блица'
+  stage.innerHTML=`<section><small>Новогодний блиц · 5 из 5</small>
+   <h2>${winner==null?'Снова ничья':'Победитель игры — «'+teams[winner]+'»'}</h2>${table}
+   ${winner==null?`<details><summary>Дополнительный устный вопрос</summary><p>Задайте свой вопрос и выберите команду, которая первой ответила верно.</p><div class="actions">${best.map(t=>`<button onclick="s.blitz.winner=${t.i};render()">${t.name}</button>`).join('')}</div></details>`:b.winner!=null?'<p>Победитель определён по дополнительному вопросу.</p>':''}
+   <details><summary>Баллы за три раунда</summary>${board()}</details><div class="actions">${replay}</div></section>`
+  return
+ }
+ $('status').textContent='Блиц · '+(n+1)+' из 5'
+ const [q,a]=blitzQuestions[n]
+ stage.innerHTML=`<section><small>Новогодний блиц · Вопрос ${n+1} из 5</small><h2>${q}</h2>
+ ${b.open?`<div class="captain"><small>Правильный ответ</small><h2>${a}</h2></div>
+ <p>Кто первым ответил верно?</p><div class="actions">${top.map(t=>`<button class="gold" onclick="award(${t.i})">${t.name} · +1</button>`).join('')}<button onclick="award(-1)">Никто не угадал</button></div>`:'<div class="actions"><button class="gold" onclick="s.blitz.open=true;render()">Показать ответ</button></div>'}
+ <small>Счёт блица</small>${table}</section>`
+}
 function board(){
- const list=teams.map((name,i)=>({name,total:s.log.reduce((n,r)=>n+(r.team===i?r.points:0),0)})).sort((a,b)=>b.total-a.total)
+ const list=standings()
  return list.map(({name,total},i)=>`<div class="team"><span>${i+1}　${name}</span><strong>${fmt(total)}</strong></div>`).join('')+`<p>Вопросов без верного ответа · ${s.log.filter(r=>r.team<0).length}</p>`
 }
 function render(){
@@ -69,8 +136,9 @@ function render(){
  if(s.active!=null)return round()
  const n=s.log.length,base=Math.floor(n/4)*4,end=n===12,bonus=n===8&&s.audience<2
  $('status').textContent=end?'Финал':bonus?'Перерыв':'Раунд '+(base/4+1)+' из 3'
- if(end||bonus){
- stage.innerHTML=`<section><small>${end?'Итоги игры':'После двух раундов'}</small><h2>Турнирная таблица</h2>${board()}<div class="actions">${end?'<button class="gold" onclick="resetGame()">Сыграть снова</button>':'<button class="gold" onclick="s.active=12+s.audience; render()">Вопрос зрителям · '+(s.audience+1)+'/2</button><button onclick="skipAudience()">К третьему раунду</button>'}</div></section>`;return}
+ if(end)return renderFinal()
+ if(bonus){
+ stage.innerHTML=`<section><small>После двух раундов</small><h2>Турнирная таблица</h2>${board()}<div class="actions">${'<button class="gold" onclick="s.active=12+s.audience; render()">Вопрос зрителям · '+(s.audience+1)+'/2</button><button onclick="skipAudience()">К третьему раунду</button>'}</div></section>`;return}
  const sectors=Array.from({length:4},(_,i)=>{
  const used=s.log.some(r=>r.i===base+i)
  return `<g transform="rotate(${i*90})"><path d="M0 0 L-155.56 -155.56 A220 220 0 0 1 155.56 -155.56 Z" fill="${used?'#edf4f6':i%2?'url(#ice)':'url(#sea)'}" stroke="#fff" stroke-width="4"/>
@@ -193,6 +261,7 @@ function skipAudience(){
  render()
 }
 function goBack(){
+ if(s.blitz)return blitzBack()
  if(firstScreen())return present(Math.max(0,(s.intro??teams.length+1)-1))
  clearTimeout(spinTimer)
  if(s.result){
