@@ -21,10 +21,35 @@ const fresh=()=>({log:[],active:null,audience:0,queue:[],out:[],deadline:0,pause
 let s,tick,spinTimer,chosen,pairs
 try{s=JSON.parse(localStorage.getItem(key))}catch{}
 s??=fresh()
+const rosters=[["Новосибирск", "Николай Журавлев", ["Светлана Кайгородова", "Ольга Коренева", "Анастасия Харченко", "Аметисса Вернер", "Елена Дегтярева"]], ["Бердск", "Алексей Лебедев", ["Сергей Чеботников", "Степан Годенов", "Евгения Карпова", "Юлия Казанцева", "Ирина Мануйлова", "Марина Нягу", "Ольга Беляева"]], ["Москва", "Анна Некрасова", ["Даша Кириенко", "Илья Верещагин", "Жанна Глазырина", "Юлия Воронцова", "Алина Уцерова", "Ольга Бирюкова", "Ровшан Нариманов"]], ["Москва", "Вера Мурашкина", ["Анастасия Питенко", "Елизавета Симонова", "Любовь Дементьева", "Ольга Архипова"]], ["Бердск", "Андрей Ерохин", ["Михаил Гридин", "Наталья Нежевлева", "Александр Токарев", "Маргарита Смолякова"]]]
+const firstScreen=()=>s.active==null&&!s.log.length
+if(firstScreen())s.intro??=0
+function present(step){
+ s.intro=step
+ render()
+}
+function introduction(){
+ const step=s.intro
+ if(!step){
+  $('status').textContent='Правила игры'
+  stage.innerHTML=`<section class="intro"><h1>Что? Где? <em>ТИОН!</em></h1>
+   <div class="ruleGrid">${$('playerRules').innerHTML}</div>
+   <button class="gold" onclick="present(1)">Представление команд →</button></section>`
+  return
+ }
+ const [city,captain,members]=rosters[step-1]
+ $('status').textContent='Команда '+step+' из '+teams.length
+ stage.innerHTML=`<section class="intro"><small>Представление команд</small>
+ <h1>${teams[step-1]}</h1>
+ <div class="lineup"><div class="captain"><small>Капитан</small><h2>${captain}</h2><span>${city} · ${members.length+1} игроков</span></div>
+ <div><small>Участники</small><ul>${members.map(name=>'<li>'+name+'</li>').join('')}</ul></div></div>
+ <div class="introNav"><div class="steps">${teams.map((name,i)=>`<button aria-label="${name}" aria-current="${step===i+1?'step':'false'}" onclick="present(${i+1})">${i+1}</button>`).join('')}</div>
+ <button class="gold" onclick="present(${step+1})">${step===teams.length?'Начать первый раунд':'Следующая команда'} →</button></div></section>`
+}
 function save(){try{localStorage.setItem(key,JSON.stringify(s))}catch{}}
 function resetGame(){
  if(!confirm('Сбросить счёт и начать новую игру?'))return
- clearTimeout(spinTimer);s=fresh();render()
+ clearTimeout(spinTimer);s=fresh();present(0)
 }
 const fmt=x=>String(x).replace('.',',')
 function board(){
@@ -36,6 +61,11 @@ function render(){
  $('back').hidden=!(s.result||s.log.length||s.audience)
  $('back').disabled=false
  window.scrollTo(0,0)
+ const intro=firstScreen() && s.intro<=teams.length
+ $('ruleButton').hidden=intro&&s.intro===0
+ document.querySelector('footer button').hidden=intro
+ if(firstScreen())$('back').hidden=s.intro===0
+ if(intro)return introduction()
  if(s.active!=null)return round()
  const n=s.log.length,base=Math.floor(n/4)*4,end=n===12,bonus=n===8&&s.audience<2
  $('status').textContent=end?'Финал':bonus?'Перерыв':'Раунд '+(base/4+1)+' из 3'
@@ -159,6 +189,7 @@ function skipAudience(){
  render()
 }
 function goBack(){
+ if(firstScreen())return present(Math.max(0,(s.intro??teams.length+1)-1))
  clearTimeout(spinTimer)
  if(s.result){
   s.result=null
