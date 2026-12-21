@@ -41,7 +41,7 @@ function introduction(){
  $('status').textContent='Команда '+step+' из '+teams.length
  stage.innerHTML=`<section class="intro"><small>Представление команд</small>
  <h1>${teams[step-1]}</h1>
- <div class="lineup"><div class="captain"><small>Капитан</small><h2>${captain}</h2><span>${city} · ${members.length+1} игроков</span></div>
+ <div class="lineup"><div class="captain"><small>Капитан</small><h2>${captain}</h2><span>${city} · ${members.length+1} знатоков</span></div>
  <div><small>Участники</small><ul>${members.map(name=>'<li>'+name+'</li>').join('')}</ul></div></div>
  <div class="introNav"><div class="steps">${teams.map((name,i)=>`<button aria-label="${name}" aria-current="${step===i+1?'step':'false'}" onclick="present(${i+1})">${i+1}</button>`).join('')}</div>
  <button class="gold" onclick="present(${step+1})">${step===teams.length?'Начать первый раунд':'Следующая команда'} →</button></div></section>`
@@ -52,6 +52,10 @@ function resetGame(){
  clearTimeout(spinTimer);s=fresh();present(0)
 }
 const fmt=x=>String(x).replace('.',',')
+const blitzDuration=20000
+// Ограничиваем оставшееся время в сохранённом минутном блице.
+if(s.blitz?.deadline>Date.now()+blitzDuration)s.blitz.deadline=Date.now()+blitzDuration
+if(s.blitz?.left>blitzDuration)s.blitz.left=blitzDuration
 const blitzQuestions=[
  ['Как называется праздник в России в ночь с 13 на 14 января?', 'Старый Новый год'],
  ['Как называется офисная игра, где подарки распределяются по жребию и имя получателя неизвестно?', 'Тайный Санта'],
@@ -126,11 +130,11 @@ function runClock(refresh,remaining){
 }
 function blitzRemaining(){
  const b=s.blitz
- return b.deadline?Math.max(0,b.deadline-Date.now()):(b.left??60000)
+ return b.deadline?Math.max(0,b.deadline-Date.now()):(b.left??blitzDuration)
 }
 function updateBlitzTimer(){
  const b=s.blitz,sec=Math.ceil(blitzRemaining()/1000)
- $('clock').textContent=sec===60?'01:00':sec?'00:'+String(sec).padStart(2,'0'):'Время вышло'
+ $('clock').textContent=sec?'00:'+String(sec).padStart(2,'0'):'Время вышло'
  $('clock').classList.toggle('hot',sec<=10)
  $('blitzTimer').hidden=!sec
  $('blitzTimer').textContent=b.deadline?'Остановить таймер':b.left!=null?'Продолжить таймер':'Запустить таймер'
@@ -184,7 +188,7 @@ function renderFinal(){
   const tied=top.length>1
   stage.innerHTML=`<section><small>Итоги трёх раундов</small>
    ${tied?'<h2>Ничья за первое место</h2>':champion(top[0].i)}
-   ${tied?'<p>В блице участвуют '+names(top)+'. Пять вопросов по минуте каждый. За каждый вопрос первая команда с верным ответом получает 1 балл в отдельном зачёте.</p>':''}
+   ${tied?'<p>В блице участвуют '+names(top)+'. На каждый из пяти вопросов даётся 20 секунд. За каждый вопрос первая команда с верным ответом получает 1 балл в отдельном зачёте.</p>':''}
    ${tournament(tied?null:top[0].i)}<div class="actions">${tied?'<button class="gold" onclick="startBlitz()">Провести блиц →</button>':''}${replay}</div></section>`
   return
  }
